@@ -34,6 +34,7 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
   insertSetting.run('factDefs', JSON.stringify(demo.factDefs))
   insertSetting.run('categories', JSON.stringify(demo.categories))
   insertSetting.run('psychSupport', JSON.stringify(demo.psychSupport || []))
+  insertSetting.run('patientCommunities', JSON.stringify(demo.patientCommunities || []))
   insertSetting.run('regionHubs', JSON.stringify(demo.regionHubs || []))
   insertSetting.run('regionCityProvince', JSON.stringify(demo.regionCityProvince || {}))
 

@@ -5,20 +5,16 @@ import { loadDemoData } from '../dsh/demo.js'
 const demo = loadDemoData()
 const items = demo.psychSupport || []
 
-test('心理与安宁：热线/组织/安宁/生前预嘱/哀伤五类齐全', () => {
-  assert.ok(items.length >= 19)
+test('心理与安宁：心理社区/热线/组织/安宁/生前预嘱/哀伤六类齐全', () => {
+  assert.ok(items.length >= 14)
   const types = new Set(items.map((x) => x.type))
-  for (const t of ['community', 'hotline', 'org', 'hospice', 'advance', 'grief']) assert.ok(types.has(t), `缺 ${t}`)
-  const community = items.find((x) => x.type === 'community')
-  assert.ok(community?.featured, '缺优先推荐的小胰宝社区')
-  assert.ok(community.title.includes('小胰宝'), '优先推荐不是小胰宝社区')
-  const guide = (community.joinGuide || []).join('\n')
-  assert.ok(guide.includes('小胰宝助手'), '入群路径缺公众号「小胰宝助手」')
-  assert.ok(guide.includes('加群'), '入群路径缺发送「加群」')
-  for (const name of ['熊猫和朋友们', '086社区', '四叶草', '肺腾', '妍康']) {
-    assert.ok(items.some((x) => x.type === 'community' && x.title.includes(name)), `缺病友社区：${name}`)
-  }
-  for (const x of items) {
+  for (const t of ['psych-community', 'hotline', 'org', 'hospice', 'advance', 'grief']) assert.ok(types.has(t), `缺 ${t}`)
+  const psychCommunity = items.find((x) => x.type === 'psych-community')
+  assert.ok(psychCommunity?.featured, '缺优先推荐的小馨宝社区')
+  assert.ok(psychCommunity.title.includes('小馨宝'), '心理社区不是小馨宝')
+  assert.ok(psychCommunity.summary.includes('姊妹'), '小馨宝未写明是小胰宝姊妹项目')
+  assert.ok(psychCommunity.summary.includes('跨癌种'), '小馨宝未写明跨癌种')
+    for (const x of items) {
     assert.ok(x.title && x.summary && x.source, `${x.key} 缺标题/说明/来源`)
     assert.ok((x.phone || '').length > 0 || (x.online || []).length > 0, `${x.key} 既无电话也无线上入口`)
   }

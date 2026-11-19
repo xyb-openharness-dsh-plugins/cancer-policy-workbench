@@ -405,3 +405,4 @@ html.pv-lock, html.pv-lock body { overflow: hidden; }
 .join-guide ol { margin: 0 0 8px; padding-left: 20px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
 .join-guide .card-foot { margin-top: 0; }
 .first-action-community { grid-column: 1 / -1; }
+.community-card.featured-community { grid-column: 1 / -1; }

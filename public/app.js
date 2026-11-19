@@ -48,6 +48,7 @@
     matchGroup: 'category',
     newDrugTab: 'drugs',
     newDrugKw: '',
+    communityFilter: '全部',
     appFilter: '全部',
     settingsTab: 'workspace',
     regionKey: 'national',
@@ -353,6 +354,7 @@
     { key: 'critical', label: '大病与医疗救助', icon: '救' },
     { key: 'disability', label: '残疾与护理补贴', icon: '补' },
     { key: 'funds', label: '基金会援助', icon: '援' },
+    { key: 'communities', label: '病友社区', icon: '群' },
     { key: 'psych', label: '心理与安宁', icon: '心' },
     { key: 'drugs', label: '医保目录与药品', icon: '药' },
     { key: 'commercial', label: '商保与二次理赔', icon: '险' },
@@ -364,7 +366,7 @@
   ]
 
   /* 探针覆盖清单：新增一级页必须同步这里与 scripts/probe-cancer-policy-m2.mjs。 */
-  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings'];
+  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'communities', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings'];
 
   const VIEW_META = {
     home: { title: '政策总览', crumb: '政策总览' },
@@ -375,6 +377,7 @@
     critical: { title: '大病与医疗救助', crumb: '大病与医疗救助' },
     disability: { title: '残疾与护理补贴', crumb: '残疾与护理补贴' },
     funds: { title: '基金会与慈善援助', crumb: '基金会援助' },
+    communities: { title: '病友社区', crumb: '病友社区' },
     psych: { title: '心理与安宁', crumb: '心理与安宁' },
     drugs: { title: '医保目录与药品', crumb: '药物目录' },
     commercial: { title: '商保与二次理赔', crumb: '商保理赔' },
@@ -439,7 +442,7 @@
     document.title = `小保宝 · ${meta.title}`
     const map = {
       home: renderHome, match: renderMatch, search: renderSearch, regions: renderRegions, insurance: renderInsurance,
-      critical: renderCritical, disability: renderDisability, funds: renderFunds, psych: renderPsych, drugs: renderDrugs,
+      critical: renderCritical, disability: renderDisability, funds: renderFunds, communities: renderCommunities, psych: renderPsych, drugs: renderDrugs,
       commercial: renderCommercial, newdrugs: renderNewDrugs, applications: renderApplications,
       profile: renderProfile, settings: renderSettings,
     }
@@ -503,7 +506,7 @@
       `
     }
     const isPancreatic = p.facts?.cancerType === '胰腺癌'
-    const community = isPancreatic ? (S.data.psychSupport || []).find((x) => x.featured) : null
+    const community = isPancreatic ? (S.data.patientCommunities || []).find((x) => x.featured) : null
     const urgent = eligible.slice().sort(matchSort).slice(0, community ? 2 : 3)
     const categories = S.data.categories || []
     const catCards = categories.map((c) => {
@@ -908,24 +911,69 @@
     return scenePage('disability', '残疾与护理补贴', '残疾人证是前置；困难生活补贴看低保/低保边缘，重度护理补贴看一级/二级，两项可以同时领。', extra)
   }
 
+  /* ---------------- 病友社区（独立一级页） ---------------- */
+
+  function communityCard(x) {
+    const featured = !!x.featured
+    return `<article class="card community-card${featured ? ' featured-community' : ''}">
+      <div class="card-top">
+        ${featured ? '<span class="pill danger">优先推荐</span>' : ''}
+        <span class="pill action">病友社区</span>
+        ${(x.cancerScope || []).length ? `<span class="pill soft">${esc(x.cancerScope.join(' / '))}</span>` : ''}
+        <span class="pill soft">${esc(x.area || '')}</span>
+      </div>
+      <h3>${esc(x.title)}</h3>
+      <p>${esc(x.summary)}</p>
+      ${(x.joinGuide || []).length ? `<div class="join-guide"><b>加入路径</b><ol>${x.joinGuide.map((g) => `<li>${esc(g)}</li>`).join('')}</ol>${x.joinCopy ? `<button class="btn small primary" data-copy-text="${esc(x.joinCopy)}">复制「${esc(x.joinCopy)}」</button>` : ''}</div>` : ''}
+      <div class="psych-contact">
+        ${x.email ? `<b class="psych-phone small">${esc(x.email)}</b>` : '<span class="muted">联系方式以公众号/官网公布为准</span>'}
+        <small>${esc(x.hours || '')}${x.org ? ' · ' + esc(x.org) : ''}</small>
+      </div>
+      <div class="card-foot">
+        ${(x.online || []).map((o) => o.url ? `<button class="btn small" data-external="${esc(o.url)}">${esc(o.label)} ↗</button>` : `<span class="pill soft">${esc(o.label)}</span>`).join(' ')}
+        ${x.source && /^https:/.test(x.source) ? `<button class="btn small ghost" data-external="${esc(x.source)}">来源 ↗</button>` : ''}
+        <span class="muted">${esc(x.org || '')}</span>
+      </div>
+    </article>`
+  }
+
+  function renderCommunities() {
+    const items = S.data.patientCommunities || []
+    const filters = ['全部', '胰腺癌', '结直肠癌', '淋巴瘤', '肺癌', '乳腺癌', '肿瘤']
+    const current = S.communityFilter || '全部'
+    const list = items.filter((x) => current === '全部' || (x.cancerScope || []).some((s) => s.includes(current) || current.includes(s)))
+    return `
+      <section class="page-head"><div><h1>病友社区</h1><p>按癌种选择病友社区。小胰宝社区优先；社区是病友互助与信息支持，不替代医生诊疗。入群/关注方式以公众号/官网最新公布为准。</p></div>
+        <div class="spacer"></div><button class="btn" data-view="psych">心理与安宁</button>
+      </section>
+      <div class="filters" role="tablist" aria-label="按癌种筛选病友社区">
+        ${filters.map((f) => `<button class="chip" data-community-filter="${f}" aria-pressed="${current === f}">${f}</button>`).join('')}
+        <span class="muted">共 ${list.length} 个社区</span>
+      </div>
+      <div class="notice action"><b>小胰宝优先：</b>胰腺癌患者家属先关注公众号「小胰宝助手」→ 发送「加群」；其他癌种按下方标签选对应社区。</div>
+      ${list.length ? `<div class="grid">${list.map(communityCard).join('')}</div>` : '<div class="empty"><h3>这个癌种下暂无收录社区</h3><p>可先看「心理与安宁」里的热线与康复组织，或换一个筛选。</p><button class="btn" data-community-filter="全部">看全部</button></div>'}
+      <div class="notice" style="margin-top:16px"><b>边界：</b>本台只做入口整理；病友群内的诊疗建议不能替代主管医生。警惕以“代办入群/代办救助”为名收费的行为。</div>
+    `
+  }
+
   /* ---------------- 心理支持 / 安宁疗护 / 哀伤支持 ---------------- */
 
   function renderPsych() {
     const items = S.data.psychSupport || []
     const groups = [
-      ['community', '病友社区', '小胰宝优先；按癌种选对应社区'],
+      ['psych-community', '心理支持社区', '跨癌种心理公益社区；小馨宝为小胰宝姊妹项目'],
       ['hotline', '心理支持热线', '先打热线；危机情况直接 12356 / 120 / 110'],
       ['org', '癌症患者心理与康复组织', '病友组织、社工与康复活动'],
       ['hospice', '安宁疗护', '缓解症状、照护与生命尊严，不加速也不拖延死亡'],
       ['advance', '逝者关怀 / 生前预嘱', '提前表达意愿，减少家属决策压力'],
       ['grief', '哀伤支持', '丧亲后的陪伴与辅导'],
     ]
-    const typeLabel = { community: '病友社区', hotline: '热线', org: '公益组织', hospice: '安宁疗护', advance: '生前预嘱', grief: '哀伤支持' }
+    const typeLabel = { 'psych-community': '心理社区', hotline: '热线', org: '公益组织', hospice: '安宁疗护', advance: '生前预嘱', grief: '哀伤支持' }
     const card = (x) => `<article class="card psych-card${x.featured ? ' featured-community' : ''}">
       <div class="card-top">${x.featured ? '<span class="pill danger">优先推荐</span>' : ''}<span class="pill ${x.type === 'hotline' ? 'danger' : x.type === 'hospice' ? 'ok' : 'action'}">${esc(typeLabel[x.type] || x.type)}</span><span class="pill soft">${esc(x.area || '')}</span>${(x.cancerScope || []).length ? `<span class="pill soft">${esc(x.cancerScope.join(' / '))}</span>` : ''}</div>
       <h3>${esc(x.title)}</h3>
       <p>${esc(x.summary)}</p>
-      ${(x.joinGuide || []).length ? `<div class="join-guide"><b>加入路径</b><ol>${x.joinGuide.map((g) => `<li>${esc(g)}</li>`).join('')}</ol><button class="btn small primary" data-copy-text="加群">复制「加群」</button></div>` : ''}
+      ${(x.joinGuide || []).length ? `<div class="join-guide"><b>加入路径</b><ol>${x.joinGuide.map((g) => `<li>${esc(g)}</li>`).join('')}</ol>${x.joinCopy ? `<button class="btn small primary" data-copy-text="${esc(x.joinCopy)}">复制「${esc(x.joinCopy)}」</button>` : ''}</div>` : ''}
       <div class="psych-contact">
         ${x.phone ? `<b class="psych-phone${x.phone.length > 16 ? ' small' : ''}">${esc(x.phone)}</b>` : x.email ? `<b class="psych-phone small">${esc(x.email)}</b>` : '<span class="muted">电话以官网/公众号公布为准</span>'}
         <small>${esc(x.hours || '')}${x.org ? ' · ' + esc(x.org) : ''}</small>
@@ -1735,7 +1783,7 @@
   }
 
   function onDocumentClick(e) {
-    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-save-policy], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-match-group], [data-app-filter], [data-settings-tab], [data-newdrug-tab], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
+    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-save-policy], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-match-group], [data-app-filter], [data-settings-tab], [data-newdrug-tab], [data-community-filter], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
     if (!t) return
 
     if (t.hasAttribute('data-external')) { e.preventDefault(); openExternal(t.getAttribute('data-external')); return }
@@ -1755,6 +1803,7 @@
     if (t.hasAttribute('data-app-filter')) { S.appFilter = t.getAttribute('data-app-filter'); render(); return }
     if (t.hasAttribute('data-settings-tab')) { S.settingsTab = t.getAttribute('data-settings-tab'); render(); return }
     if (t.hasAttribute('data-newdrug-tab')) { S.newDrugTab = t.getAttribute('data-newdrug-tab'); render(); return }
+    if (t.hasAttribute('data-community-filter')) { S.communityFilter = t.getAttribute('data-community-filter'); render(); return }
     if (t.hasAttribute('data-region')) { S.regionKey = t.getAttribute('data-region'); render(); return }
     if (t.hasAttribute('data-set-region')) { setRegionFromHub(t.getAttribute('data-set-region')); return }
     if (t.hasAttribute('data-copy-text')) { copyKeyword(t.getAttribute('data-copy-text')); return }
