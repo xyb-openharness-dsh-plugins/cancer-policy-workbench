@@ -913,7 +913,7 @@
   function renderPsych() {
     const items = S.data.psychSupport || []
     const groups = [
-      ['community', '优先推荐：病友社区', '胰腺癌患者家属优先；其他癌种可看下方康复组织'],
+      ['community', '病友社区', '小胰宝优先；按癌种选对应社区'],
       ['hotline', '心理支持热线', '先打热线；危机情况直接 12356 / 120 / 110'],
       ['org', '癌症患者心理与康复组织', '病友组织、社工与康复活动'],
       ['hospice', '安宁疗护', '缓解症状、照护与生命尊严，不加速也不拖延死亡'],
@@ -922,7 +922,7 @@
     ]
     const typeLabel = { community: '病友社区', hotline: '热线', org: '公益组织', hospice: '安宁疗护', advance: '生前预嘱', grief: '哀伤支持' }
     const card = (x) => `<article class="card psych-card${x.featured ? ' featured-community' : ''}">
-      <div class="card-top">${x.featured ? '<span class="pill danger">优先推荐</span>' : ''}<span class="pill ${x.type === 'hotline' ? 'danger' : x.type === 'hospice' ? 'ok' : 'action'}">${esc(typeLabel[x.type] || x.type)}</span><span class="pill soft">${esc(x.area || '')}</span></div>
+      <div class="card-top">${x.featured ? '<span class="pill danger">优先推荐</span>' : ''}<span class="pill ${x.type === 'hotline' ? 'danger' : x.type === 'hospice' ? 'ok' : 'action'}">${esc(typeLabel[x.type] || x.type)}</span><span class="pill soft">${esc(x.area || '')}</span>${(x.cancerScope || []).length ? `<span class="pill soft">${esc(x.cancerScope.join(' / '))}</span>` : ''}</div>
       <h3>${esc(x.title)}</h3>
       <p>${esc(x.summary)}</p>
       ${(x.joinGuide || []).length ? `<div class="join-guide"><b>加入路径</b><ol>${x.joinGuide.map((g) => `<li>${esc(g)}</li>`).join('')}</ol><button class="btn small primary" data-copy-text="加群">复制「加群」</button></div>` : ''}

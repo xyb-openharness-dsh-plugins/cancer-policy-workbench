@@ -1176,7 +1176,7 @@
       key: 'community-xiaoyibao', type: 'community', featured: true,
       title: '小胰宝社区 · 胰腺癌患者家属 AI 全程关怀',
       org: '小胰宝社区（小X宝社区 / 天工开物基金会）',
-      phone: '', email: 'service@xiaoyibao.com.cn', hours: '7×24 小时 AI 助手（公益）', area: '全国 / 线上',
+      cancerScope: ['胰腺癌'], phone: '', email: 'service@xiaoyibao.com.cn', hours: '7×24 小时 AI 助手（公益）', area: '全国 / 线上',
       summary: '国内首个结合 AI 能力、面向胰腺癌患者及家属的全程关怀社区：AI 助手、病友宝典、临床试验检索、心理与营养信息支持；开源公益，不向病人收费。',
       shortSummary: '胰腺癌家属 AI 全程关怀：AI 助手、病友宝典、试验检索、心理与营养支持；开源公益，不向病人收费。',
       joinGuide: [
@@ -1190,6 +1190,55 @@
         { label: '小红书：小胰宝宝', path: '小红书搜索“小胰宝宝”' },
       ],
       source: 'https://www.xiaoyibao.com.cn/',
+    },
+    {
+      key: 'community-xmhpy', type: 'community', title: '熊猫和朋友们', org: '熊猫和朋友们（非营利患者社群）',
+      cancerScope: ['结直肠癌', '胃癌', '肝胆胰肿瘤'], phone: '', email: 'dq-fjy@xmhpy.cn', hours: '社群/公众号', area: '全国 / 线上',
+      summary: '结直肠癌、胃癌和肝胆胰肿瘤患者社群，按病种、基因特征和地区建群；提供患教、科普手册、患者故事与病友支持。',
+      online: [
+        { label: '官网', url: 'https://www.xmhpy.cn/' },
+        { label: '微信公众号：熊猫和朋友们', path: '微信搜索“熊猫和朋友们”' },
+      ],
+      source: 'https://www.xmhpy.cn/',
+    },
+    {
+      key: 'community-086', type: 'community', title: '086社区（淋巴瘤之家）', org: '淋巴瘤之家', 
+      cancerScope: ['淋巴瘤'], phone: '', email: 'zf@house086.com', hours: '社群/APP', area: '全国 / 线上',
+      summary: '淋巴瘤病友互助社区，提供病友经验、诊疗科普、心理支持手册与“086故事汇”；公众号可回复关键词取资料。',
+      online: [
+        { label: '社区官网/论坛', url: 'https://www.house086.com/' },
+        { label: '微信公众号：淋巴瘤之家086', path: '微信搜索“淋巴瘤之家086”' },
+      ],
+      source: 'https://www.house086.com/',
+    },
+    {
+      key: 'community-siyecao', type: 'community', title: '四叶草社区（肿瘤病友社群）', org: '四叶草营养之家 / 无癌家园（同名主体较多，以公众号认证为准）',
+      cancerScope: ['肿瘤'], phone: '', email: '', hours: '社群/公众号', area: '全国 / 线上',
+      summary: '肿瘤患者营养科普与病友社群入口；名称有多个同名主体，本台按用户提供名称收录，加群前请核对微信公众号认证主体。',
+      online: [
+        { label: '关联平台：无癌家园', url: 'https://www.tumormed.com/' },
+        { label: '微信公众号：四叶草营养之家', path: '微信搜索“四叶草营养之家”' },
+      ],
+      source: 'https://www.tumormed.com/',
+    },
+    {
+      key: 'community-feiteng', type: 'community', title: '肺腾社区（肺腾助手）', org: '肺腾助手 / Haalthy',
+      cancerScope: ['肺癌'], phone: '', email: '', hours: '社群/公众号', area: '全国 / 线上',
+      summary: '肺癌患者互助社群，按病理/基因（如 ROS1、RET）细分病友群，提供科普直播、患教与病友交流；入群以公众号当前指引为准。',
+      online: [
+        { label: '微信公众号：肺腾助手', path: '微信搜索“肺腾助手”' },
+      ],
+      source: '微信公众号：肺腾助手（以官方认证为准）',
+    },
+    {
+      key: 'community-yankang', type: 'community', title: '妍康工坊 / 妍康沙龙（复旦肿瘤乳腺癌关怀社区）', org: '复旦大学附属肿瘤医院 妍康沙龙 / 妍康e随访',
+      cancerScope: ['乳腺癌'], phone: '', email: '', hours: '随访平台/线下活动', area: '上海 / 线上',
+      summary: '复旦肿瘤乳腺癌“医、护、患”康复沙龙，含病友探视、合唱/舞蹈/手工绘画等小组；线上用“妍康e随访”做随访与康复管理。',
+      online: [
+        { label: '复旦肿瘤官网：妍康沙龙介绍', url: 'https://www.shca.org.cn/Home/news/content/id/282/pid/7507' },
+        { label: '微信公众号：妍康e随访', path: '微信搜索“妍康e随访”' },
+      ],
+      source: 'https://www.shca.org.cn/Home/news/content/id/282/pid/7507',
     },
     {
       key: 'psych-12356', type: 'hotline', title: '全国心理援助热线 12356', org: '国家卫生健康委', phone: '12356', hours: '7×24 小时', area: '全国',
