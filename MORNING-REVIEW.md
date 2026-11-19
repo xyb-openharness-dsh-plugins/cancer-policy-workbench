@@ -2,7 +2,7 @@
 
 ## 1. 一句话结论
 
-M0–M5 完成并全绿；M6 已打包装入 DSH Desktop profile，**卡在“用户完全退出重开 Desktop”后的加载/三条点击验证**；M7/M8 只备草稿未执行。
+M0–M5 完成并全绿；D2 独立体检发现 P0=1/P1=3，已在 D3 全部修复并复跑（首页私密出口、试验年龄假判据、条数口径、tgz 落后）；M6 已打包装入 DSH Desktop profile，**卡在“用户完全退出重开 Desktop”后的加载/三条点击验证**；M7/M8 只备草稿未执行。
 
 ## 2. 原型审查入口
 
@@ -50,4 +50,5 @@ M0–M5 完成并全绿；M6 已打包装入 DSH Desktop profile，**卡在“�
 - **基金会当前项目**：未逐项抓取；以官网为准。
 - **0 患者访谈 / 0 临床审核**：如实记录，不冒充。
 - 异常：starter `templates/build-client.mjs` 包名未 JSON.stringify、`check-placeholder-free` 与注入面矛盾；已修并回流（L130–L132，rc.59）。
+- D2/D3：独立体检报告 `docs/INSPECTOR-REPORT-2026-11-19.md`；P0 清零、P1 三条已修；最终 tgz sha256 `d080d4271ff2dcbc97f9072c24db0fee87496565fe0e2db6e2c5a7d7d8c1c3c7`。
 - 说明：夜间 `/claim` 机器人未使用（政策工作台为新仓、非病种池；未向他人仓库写操作）。
