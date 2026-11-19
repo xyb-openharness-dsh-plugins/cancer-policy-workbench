@@ -28,6 +28,10 @@
     { key: 'timeline', label: '关键时间点' },
     { key: 'mind', label: '心情/照护压力' },
   ]
+  /* 匹配前置：这 7 项没补齐，不给匹配分数、不出匹配卡（用户 2026-11-19 明确要求）。
+     病情基本信息（癌种/年龄/当前治疗）+ 医保 + 居住地（参保地/就医地）+ 治疗医院。 */
+  const REQUIRED_FACTS = ['cancerType', 'age', 'insurance', 'region', 'residence', 'treatment', 'hospital']
+
   const APP_STATUSES = ['准备材料', '已提交', '审核中', '需补材料', '已通过', '已到账', '已放弃']
   const LEVEL_ORDER = { '国家': 0, '国家（地方经办）': 1, '国家（地方标准）': 1, '国家（试点）': 1, '地方': 2, '地方（地方经办）': 2, '商业合同': 3 }
 
@@ -94,6 +98,32 @@
   const UNKNOWN = new Set(['', '不清楚', '未评定', '不愿透露', '未填写'])
   function isUnknown(v) {
     return v === undefined || v === null || UNKNOWN.has(v)
+  }
+
+  function requiredMissing(profile) {
+    const facts = (profile && profile.facts) || {}
+    return REQUIRED_FACTS.filter((key) => isUnknown(facts[key]))
+  }
+  function isMatchReady(profile) {
+    return requiredMissing(profile).length === 0
+  }
+  function requiredLabel(key) {
+    return factDef(key).label || key
+  }
+  function setupGate(missing) {
+    const labels = missing.map(requiredLabel)
+    return `<div class="card setup-gate">
+      <span class="eyebrow">先完善档案</span>
+      <h2>还差 ${missing.length} 项才能开始匹配</h2>
+      <p>匹配只用你确认过的档案字段。没补齐前，这里不给分数、不出匹配卡，也不会用默认值替你猜。</p>
+      <div class="missing-list">${labels.map((l) => `<span class="pill warn">${esc(l)}</span>`).join('')}</div>
+      <div class="card-foot">
+        <button class="btn primary" data-action="edit-profile">去完善档案（${missing.length} 项）</button>
+        <button class="btn" data-view="search">先看政策检索</button>
+        <button class="btn ghost" data-view="drugs">先查药品目录</button>
+      </div>
+      <p class="muted" style="margin-bottom:0">政策检索、基金会入口、药品目录不需要匹配，可以先看；只有“我的匹配”和带分数的条件对照会被锁住。</p>
+    </div>`
   }
 
   /* ---------------- 政策匹配（纯函数，可在 Node 侧复用同一套口径） ---------------- */
@@ -290,6 +320,7 @@
   function navCount(key, profile) {
     if (!profile) return ''
     if (key === 'match') {
+      if (!isMatchReady(profile)) return '!'
       const list = matchAll(profile)
       return list.filter((m) => m.tier === 'all' || m.tier === 'partial').length
     }
@@ -376,7 +407,9 @@
 
   function renderHome() {
     const p = currentProfile()
-    const matches = matchAll(p)
+    const missing = requiredMissing(p)
+    const ready = missing.length === 0
+    const matches = ready ? matchAll(p) : []
     const eligible = matches.filter((m) => m.tier === 'all' || m.tier === 'partial')
     const needInfo = matches.filter((m) => m.tier === 'need')
     const allApps = p.applications || []
@@ -387,6 +420,21 @@
       const d = daysUntil(a.dueOn)
       return d !== null && d >= 0 && d <= 30 && !['已通过', '已到账', '已放弃'].includes(a.status)
     })
+    if (!ready) {
+      return `
+        <section class="page-head">
+          <div><h1>${esc(p.name)}，先完善档案</h1>
+            <p>匹配需要先维护 7 项：癌种、年龄、参保类型、参保地、就医地、当前治疗、治疗医院。补齐前，本页不显示匹配结果。</p>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn primary" data-action="edit-profile">去完善档案</button>
+        </section>
+        ${setupGate(missing)}
+        <div class="notice action"><b>可以先做的事：</b>政策检索、基金会援助入口、药品目录不需要匹配，先浏览不受影响；补完 7 项后，「我的匹配」会自动开放。</div>
+        <div class="section-title"><h2>最近在办</h2><span>这部分不依赖匹配，照常显示</span></div>
+        ${apps.length ? `<div class="timeline">${apps.slice().sort((a, b) => (a.dueOn || '').localeCompare(b.dueOn || '')).slice(0, 5).map(appItem).join('')}</div>` : '<div class="empty"><h3>还没有申请记录</h3><p>完善档案后可从政策详情页加入申请台账。</p></div>'}
+      `
+    }
     const urgent = eligible.slice().sort(matchSort).slice(0, 3)
     const categories = S.data.categories || []
     const catCards = categories.map((c) => {
@@ -452,7 +500,31 @@
     return { all: '', partial: 'partial', need: 'need', fail: 'fail' }[tier] || ''
   }
 
+  function browsePolicyCard(t) {
+    const saved = (currentProfile()?.savedPolicies || []).includes(t.key)
+    const missing = requiredMissing(currentProfile())
+    return `<article class="card policy-card" data-browse="1">
+      <div class="card-top">
+        <span class="pill ${(S.data.categories.find((c) => c.key === t.category) || {}).tone || 'soft'}">${esc((S.data.categories.find((c) => c.key === t.category) || {}).short || '政策')}</span>
+        <span class="pill soft">${esc(t.level || '')}</span>
+        ${t.targetType === 'aid' ? '<span class="pill ok">基金会</span>' : ''}
+      </div>
+      <h3>${esc(t.title)}</h3>
+      <p class="summary">${esc(t.summary)}</p>
+      <div class="match-row">
+        <div class="score need">—<small>待完善档案</small></div>
+        <div class="match-copy"><b>先补齐档案，再看条件对照</b>还差 ${missing.length} 项：${esc(missing.map(requiredLabel).join('、'))}<br><span class="tier-note">信息不足时不给分数，避免把“不知道”读成“不符合”。</span></div>
+      </div>
+      <div class="card-actions">
+        <button class="btn small primary" data-open-policy="${esc(t.key)}">看详情与材料</button>
+        <button class="btn small" data-save-policy="${esc(t.key)}">${saved ? '已收藏' : '收藏'}</button>
+        <button class="btn small ghost" data-action="edit-profile">完善档案</button>
+      </div>
+    </article>`
+  }
+
   function policyCard(match) {
+    if (!isMatchReady(currentProfile())) return browsePolicyCard(match.target)
     const m = match
     const t = m.target
     const saved = (currentProfile()?.savedPolicies || []).includes(t.key)
@@ -493,6 +565,14 @@
 
   function renderMatch() {
     const p = currentProfile()
+    const missing = requiredMissing(p)
+    if (missing.length) {
+      return `
+        <section class="page-head"><div><h1>我的匹配</h1><p>匹配被锁住：还差 ${missing.length} 项档案信息。补齐后才会按条件对照并给分数。</p></div><div class="spacer"></div><button class="btn" data-action="edit-profile">完善档案</button></section>
+        ${setupGate(missing)}
+        <div class="notice"><b>为什么锁住：</b>缺“医保/居住地/治疗医院”等关键项时，任何分数都会把“不知道”误读成“不符合”。政策检索不需要这些条件，仍可先看。</div>
+      `
+    }
     const all = matchAll(p).sort(matchSort)
     const filters = ['可申请', '待补信息', '全部', '硬性不满足']
     const list = all.filter((m) => {
@@ -567,11 +647,16 @@
 
   function scenePage(catKey, title, desc, extraHtml) {
     const p = currentProfile()
-    const list = matchAll(p).filter((m) => m.target.category === catKey).sort(matchSort)
+    const missing = requiredMissing(p)
+    const ready = missing.length === 0
+    const list = (ready ? matchAll(p) : policyPools().map((t) => ({ target: t }))).filter((m) => m.target.category === catKey)
+      .sort(ready ? matchSort : (a, b) => a.target.title.localeCompare(b.target.title))
+    const gateNotice = ready ? '' : `<div class="notice"><b>先完善档案再对照：</b>还差 ${missing.length} 项（${esc(missing.map(requiredLabel).join('、'))}）。本页仍可浏览政策，但不显示匹配分数。</div>`
     return `
       <section class="page-head"><div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="spacer"></div><button class="btn" data-view="search">在检索页看全部</button></section>
+      ${gateNotice}
       ${extraHtml || ''}
-      <div class="section-title"><h2>与你档案相关的 ${list.length} 条</h2><span>按条件符合度排；不是资格认定</span></div>
+      <div class="section-title"><h2>${ready ? `与你档案相关的 ${list.length} 条` : `本场景 ${list.length} 条政策`}</h2><span>${ready ? '按条件符合度排；不是资格认定' : '完善档案后显示条件对照'}</span></div>
       <div class="grid">${list.length ? list.map(policyCard).join('') : '<div class="empty"><h3>这个场景下暂时没有可对照条目</h3><p>可以先看检索页，或补充档案后再来。</p></div>'}</div>
     `
   }
@@ -727,6 +812,16 @@
 
   function trialCard(m) {
     const t = m.trial
+    if (!isMatchReady(currentProfile())) {
+      const missing = requiredMissing(currentProfile())
+      return `<article class="card trial-card" data-browse="1">
+        <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span></div>
+        <h3 class="title">${esc(t.title)}</h3>
+        <p class="meta">${esc(t.sponsor || '申办方未登记')} · ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无登记号')} · 快照 ${esc(t.snapshotDate || '未标注')}</p>
+        <div class="match-row"><div class="score need">—<small>待完善档案</small></div><div class="match-copy"><b>先补齐档案，再看条件对照</b>还差 ${missing.length} 项：${esc(missing.map(requiredLabel).join('、'))}<br><span class="tier-note">不是入组资格；信息不足不给分数。</span></div></div>
+        <div class="card-actions"><button class="btn small primary" data-open-trial="${esc(t.recordId)}">看详情</button><button class="btn small ghost" data-action="edit-profile">完善档案</button></div>
+      </article>`
+    }
     const saved = (currentProfile()?.savedTrials || []).includes(t.recordId)
     const ev = m.criteria.slice().sort((a, b) => ({ miss: 0, unknown: 1, met: 2 }[a.state] - { miss: 0, unknown: 1, met: 2 }[b.state])).map((e) => {
       const mark = e.state === 'met' ? '✓' : e.state === 'miss' ? '✕' : '?'
@@ -796,6 +891,11 @@
       const list = all.filter((t) => savedKeys.includes(t.recordId))
       body = `<div class="grid" style="margin-top:14px">${list.length ? list.map((t) => trialCard(trialMatch(t, p))).join('') : '<div class="empty"><h3>还没有收藏</h3><p>在匹配或检索页点“收藏”；收藏只存本机，不会替你报名。</p></div>'}</div>`
     } else {
+      const missing = requiredMissing(p)
+      if (missing.length) {
+        body = `<div style="margin-top:14px">${setupGate(missing)}</div><div class="notice"><b>先补档案再匹配：</b>检索与建档仍可用；收藏只保存条目，不给条件对照。</div>`
+        return head + body
+      }
       const list = relevant.map((t) => trialMatch(t, p)).sort((a, b) => ({ all: 0, partial: 1, need: 2, fail: 3 }[a.tier] - { all: 0, partial: 1, need: 2, fail: 3 }[b.tier]))
       body = `<div class="notice action" style="margin-top:14px"><b>四段链路：</b>建档 → 检索 → 匹配 → 收藏。匹配只对照登记字段（癌种/年龄等），<b>不是入组资格</b>；是否入组由研究中心评估。</div>
       <div class="grid" style="margin-top:12px">${list.length ? list.map(trialCard).join('') : '<div class="empty"><h3>当前档案下没有相关研究</h3><p>“相关 0”只说明快照里没有命中你的癌种关键词，不代表没有研究；可去检索页换关键词，或问主研医生。</p></div>'}</div>`
@@ -833,11 +933,17 @@
   function renderProfile() {
     const p = currentProfile()
     const entries = (p.entries || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    const missing = requiredMissing(p)
+    const completeness = `<div class="card" style="margin-bottom:14px;border-color:${missing.length ? 'var(--warn)' : 'var(--line)'}">
+      <div class="section-title" style="margin-top:0"><h2>匹配档案完整度</h2><span>${missing.length ? `还差 ${missing.length} / ${REQUIRED_FACTS.length} 项` : '7 / 7 · 已可匹配'}</span></div>
+      ${missing.length ? `<p>补齐后才能开放「我的匹配」：</p><div class="missing-list">${missing.map((k) => `<span class="pill warn">${esc(requiredLabel(k))}</span>`).join('')}</div><div class="card-foot"><button class="btn primary" data-action="edit-profile">去完善档案</button></div>` : '<p class="muted">7 项关键信息已齐，匹配已开放；修改后会重新计算。</p>'}
+    </div>`
     const facts = (S.data.factDefs || []).map((f) => `<div class="row" style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)"><span class="muted">${esc(f.label)}</span><b>${esc(factLabel(f.key, p.facts?.[f.key]))}</b></div>`).join('')
     return `
       <section class="page-head"><div><h1>我的档案</h1><p>档案决定匹配结果。只填你确认过的信息；不确定就留“不清楚”，匹配会标待确认，不会替你猜。</p></div><div class="spacer"></div>
         <button class="btn primary" data-action="new-profile" aria-label="新建档案：建立我的患者档案">＋ 新建我的档案</button><button class="btn" data-action="edit-profile">修改当前档案</button>
       </section>
+      ${completeness}
       ${p.isDemo ? '<div class="notice"><b>当前是合成演示档案：</b>用于展示“刚确诊/长期随访”两种状态。新建自己的档案后会单独保存，演示档案不会被覆盖。</div>' : '<div class="notice action"><b>这是你自己的档案：</b>记录写入本机数据库；导出与 AI 上下文默认排除私密项。</div>'}
       <div class="grid-2" style="margin-top:14px">
         <div class="card"><div class="section-title" style="margin-top:0"><h2>基本信息</h2><span>${p.isDemo ? '合成示例' : '我自己的'}</span></div>${facts}<div class="card-foot"><span class="muted">${esc(p.meta || '')}</span></div></div>
@@ -1045,13 +1151,13 @@
     const defs = S.data.factDefs || []
     const fields = defs.map((f) => {
       if (f.type === 'select') {
-        return `<div class="field"><label for="f-${f.key}">${esc(f.label)}</label><select id="f-${f.key}" data-fact="${f.key}">${['', ...f.options].map((o) => `<option value="${esc(o)}" ${String(facts[f.key] ?? '') === o ? 'selected' : ''}>${esc(o || '请选择')}</option>`).join('')}</select></div>`
+        return `<div class="field"><label for="f-${f.key}">${esc(f.label)}${REQUIRED_FACTS.includes(f.key) ? ' · 必填' : ''}</label><select id="f-${f.key}" data-fact="${f.key}">${['', ...f.options].map((o) => `<option value="${esc(o)}" ${String(facts[f.key] ?? '') === o ? 'selected' : ''}>${esc(o || '请选择')}</option>`).join('')}</select></div>`
       }
-      return `<div class="field"><label for="f-${f.key}">${esc(f.label)}</label><input id="f-${f.key}" data-fact="${f.key}" type="${f.type === 'number' ? 'number' : 'text'}" value="${esc(facts[f.key] ?? '')}" ${f.key === 'age' ? 'min="0" max="120" inputmode="numeric"' : ''}></div>`
+      return `<div class="field"><label for="f-${f.key}">${esc(f.label)}${REQUIRED_FACTS.includes(f.key) ? ' · 必填' : ''}</label><input id="f-${f.key}" data-fact="${f.key}" type="${f.type === 'number' ? 'number' : 'text'}" value="${esc(facts[f.key] ?? '')}" ${f.key === 'age' ? 'min="0" max="120" inputmode="numeric"' : ''}></div>`
     }).join('')
     const isNew = !profile
     openModal(isNew ? '新建我的档案' : '修改档案', `
-      <p class="muted" style="margin-top:0">只填你确认过的信息；不确定就留空或选“不清楚”。匹配会把没填的项标为待确认，不会替你猜。</p>
+      <p class="muted" style="margin-top:0">带“· 必填”的 7 项补齐后才会开放匹配；不确定就留空或选“不清楚”，匹配会保持锁定，不会替你猜。</p>
       ${isNew ? '<div class="field full" style="margin-bottom:12px"><label for="f-name">档案名称</label><input id="f-name" data-fact="name" type="text" placeholder="例如：我的资料 / 妈妈的资料" maxlength="40"></div>' : ''}
       <div class="form-grid">${fields}</div>
       <p class="form-error" id="profile-error" hidden></p>
@@ -1613,7 +1719,7 @@
 
   /* 供 Node 侧测试复用匹配口径（不依赖 DOM） */
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { evalCriterion, matchTarget, scopeCriteria, isForbiddenDir, isUnknown }
+    module.exports = { evalCriterion, matchTarget, scopeCriteria, isForbiddenDir, isUnknown, requiredMissing, isMatchReady, REQUIRED_FACTS }
   }
-  window.CANCER_POLICY_APP = { matchTarget, evalCriterion, isForbiddenDir, state: S }
+  window.CANCER_POLICY_APP = { matchTarget, evalCriterion, isForbiddenDir, isUnknown, requiredMissing, isMatchReady, REQUIRED_FACTS, state: S }
 })()

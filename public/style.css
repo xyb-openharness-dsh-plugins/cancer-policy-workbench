@@ -353,3 +353,10 @@ html.pv-lock, html.pv-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ---------- 匹配前置：先完善档案 ---------- */
+.setup-gate { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: linear-gradient(135deg, var(--warn-soft), var(--surface)); }
+.setup-gate h2 { margin: 6px 0 8px; font-size: 22px; line-height: 1.3; }
+.setup-gate p { margin: 0 0 10px; color: var(--ink-2); }
+.missing-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+.missing-list .pill { min-height: 30px; padding: 4px 11px; font-size: 12.5px; }

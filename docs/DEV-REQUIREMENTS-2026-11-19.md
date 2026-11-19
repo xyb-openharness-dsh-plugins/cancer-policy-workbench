@@ -13,6 +13,8 @@
 
 ## 二、默认值与回退
 
+> 2026-11-19 用户补充：匹配必须晚于档案维护。`REQUIRED_FACTS = cancerType/age/insurance/region/residence/treatment/hospital`；未齐时 `policyCard`/`trialCard` 走 browse 模式，`renderMatch`/`renderHome` 直接显示门槛，不给分数。验证：`node scripts/probe-profile-gate.mjs <url>`（不齐=锁、补齐=开放）。
+
 | 项 | 采用默认 | 依据 | 回退方式 |
 | --- | --- | --- | --- |
 | 品牌名 | 小保宝（占位） | 家族命名习惯；非正式品牌 | 改 `demo-data.js:meta.title`、`src/client.js:META`、`package.json:description` 三处 |

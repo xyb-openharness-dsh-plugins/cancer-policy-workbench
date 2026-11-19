@@ -69,3 +69,13 @@
 - 全量路由探针 dev 34/34、原型 34/34。
 - 政策概要 P1–P9 10/10；`--self-test` 3 FAIL（P3/P5/P8，exit 1）。
 - 私密出口实测：首页不含私密申请标题，台账可见。
+
+## 6. 新增需求（用户 2026-11-19 晚）：匹配前置门槛
+
+- 要求：先维护自己的病情基本信息、医保、居住地、治疗医院信息，然后才能响应匹配。
+- 实现：`REQUIRED_FACTS = cancerType / age / insurance / region / residence / treatment / hospital`（7 项）。
+  - 首页/「我的匹配」/临床匹配：未齐时显示“还差 N 项”门槛卡，不给分数、不出匹配卡；
+  - 场景页与基金会/商保卡：走 `browsePolicyCard`/`trialCard` browse 模式，显示“待完善档案”，无分数/无证据链；
+  - 档案页：显示“匹配档案完整度 N/7”与缺项 chips；
+  - 政策检索、药品目录、基金会入口、临床检索/建档仍可用。
+- 证据：`node scripts/probe-profile-gate.mjs <url>` → 不齐时 `gate=true, cards=0, scores=[]`；补齐后 `gate=false, cards=6, score=100%`（dev 与原型均 exit 0）。单测新增 2 条（15/15）。

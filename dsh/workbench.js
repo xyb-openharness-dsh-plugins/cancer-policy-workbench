@@ -154,7 +154,7 @@ export class Workbench {
     try {
       for (const [k, v] of Object.entries(facts || {})) {
         if (v === undefined || v === null || v === '') continue
-        stmt.run(profileKey, String(k), String(v), '本人修改', 1)
+        stmt.run(profileKey, String(k), String(v), '本人修改')
       }
       this.db.prepare("UPDATE subjects SET updated_on = datetime('now') WHERE profile_key = ?").run(profileKey)
       this.db.exec('COMMIT')

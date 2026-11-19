@@ -102,3 +102,15 @@ test('目录口径：主目录/桌面/下载/tmp 必须拒绝', () => {
   assert.equal(app.isForbiddenDir('/tmp'), true)
   assert.equal(app.isForbiddenDir('/Users/alice/Documents/小保宝资料'), false)
 })
+
+test('匹配前置：7 项必填齐全才开放', () => {
+  const complete = { key: 'p', facts: { cancerType: '肺癌', age: 58, insurance: '职工医保', region: '河南', residence: '异地长期居住', treatment: '门诊放化疗', hospital: '某医院' } }
+  assert.equal(app.requiredMissing(complete).join(','), '')
+  assert.equal(app.isMatchReady(complete), true)
+})
+
+test('匹配前置：缺治疗医院/居住地时锁定，并给出缺项名', () => {
+  const partial = { key: 'p', facts: { cancerType: '肺癌', age: 58, insurance: '职工医保', region: '河南', treatment: '门诊放化疗' } }
+  assert.equal(app.requiredMissing(partial).join(','), 'residence,hospital')
+  assert.equal(app.isMatchReady(partial), false)
+})

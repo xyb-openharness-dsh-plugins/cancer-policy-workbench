@@ -4,7 +4,7 @@
 
 | ID | 场景（触发 → 产物） | 页面 | 数据 | 验收 |
 | --- | --- | --- | --- | --- |
-| S1 | 刚确诊，不知道怎么跑医保 → 一份“先办三件”清单 | home / match | subjects + program | 可申请/待补数字；缺口 `?` |
+| S1 | 刚确诊，不知道怎么跑医保 → 先补 7 项档案，再给“先办三件”清单 | home / match | subjects + program | 7 项未齐显示门槛；补齐后可申请/待补数字；缺口 `?` |
 | S2 | 去外省治疗 → 备案材料与步骤 | insurance | yidi-longterm/temporary/referral | 三步顺序；地区细则 |
 | S3 | 门诊放化疗 → 门慢特认定 | insurance / match | slow-malignant | 材料 5 项；认定后跨省结算 |
 | S4 | 住院自付高 → 大病保险/医疗救助 | critical | critical-illness-insurance / medical-assistance-* | 三重顺序；因病致贫材料 |

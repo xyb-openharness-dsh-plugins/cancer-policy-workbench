@@ -20,6 +20,10 @@
 | M7/M8 | release/BACKLOG 草稿 | `docs/release-draft/`，未执行 |
 | M9 | starter L130–L132 + 两个模板修复 + rc.59 | starter `npm run check` exit 0；`npm test` 67/67 |
 
+## 2026-11-19 新增需求
+
+- 匹配前置门槛：7 项档案（癌种/年龄/参保类型/参保地/就医地/当前治疗/治疗医院）未齐时，首页/匹配/临床匹配不给分数、不出卡；补齐后自动开放。验证：`node scripts/probe-profile-gate.mjs http://127.0.0.1:7799/`（dev 与原型均 exit 0）。
+
 ## 下一步
 
 1. 用户完全退出并重开 DSH Desktop。

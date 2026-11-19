@@ -39,6 +39,7 @@ test('写入闭环：新建档案/8 类记录/私密/收藏/申请，重开仍�
     const kinds = ['application', 'document', 'question', 'note', 'expense', 'contact', 'timeline', 'mind']
     const ids = []
     for (const kind of kinds) ids.push(wb.addEntry(profileKey, kind, { title: kind + ' 记录', text: '内容', date: '2026-11-19' }).id)
+    wb.updateFacts(profileKey, { hospital: '测试医院', residence: '异地长期居住' })
     const app = wb.addApplication(profileKey, { targetKey: 'yidi-longterm', targetType: 'policy', title: '异地备案', status: '准备材料', dueOn: '2026-12-01' })
     wb.setPrivacy(profileKey, 'entry', ids[0], true)
     wb.setSaved(profileKey, 'policy', 'yidi-longterm', true)
@@ -48,6 +49,8 @@ test('写入闭环：新建档案/8 类记录/私密/收藏/申请，重开仍�
     const p = after.profiles[profileKey]
     assert.equal(p.isDemo, false)
     assert.equal(p.entries.length, 8)
+    assert.equal(p.facts.hospital, '测试医院')
+    assert.equal(p.facts.residence, '异地长期居住')
     assert.equal(p.entries.find((e) => e.id === ids[0]).private, true)
     assert.equal(p.applications[0].status, '审核中')
     assert.deepEqual(p.savedPolicies, ['yidi-longterm'])

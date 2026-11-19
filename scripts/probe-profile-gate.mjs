@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+/* 匹配前置探针：新建只填 2 项的档案 → 首页/匹配页必须锁住；补齐 7 项后必须开放并出分数。
+   用法：node scripts/probe-profile-gate.mjs http://127.0.0.1:7799/
+   注意：会在目标库创建一个“门槛测试档案”，仅用于开发/原型验证。 */
+import { createRequire } from 'node:module'
+const require = createRequire('/Users/qinxiaoqiang/.workbuddy/binaries/node/workspace/')
+const puppeteer = require('puppeteer-core')
+const b = await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--no-sandbox']})
+const URL = process.argv[2] || 'http://127.0.0.1:7799/'
+const p = await b.newPage()
+await p.goto(URL,{waitUntil:'networkidle0'})
+await new Promise(r=>setTimeout(r,700))
+await p.click('[data-action="new-profile"]')
+await new Promise(r=>setTimeout(r,300))
+await p.type('#f-name','门槛测试档案')
+await p.select('#f-cancerType','肺癌')
+await p.select('#f-insurance','职工医保')
+await p.click('[data-submit-profile="new"]')
+await new Promise(r=>setTimeout(r,900))
+const home = await p.evaluate(()=>({h1:document.querySelector('#main h1')?.textContent, gate:!!document.querySelector('.setup-gate'), text:document.querySelector('#main')?.textContent?.slice(0,300)}))
+await p.evaluate(()=>{location.hash='#view=match'})
+await new Promise(r=>setTimeout(r,500))
+const match = await p.evaluate(()=>({gate:!!document.querySelector('.setup-gate'), h2:document.querySelector('.setup-gate h2')?.textContent, scores:[...document.querySelectorAll('.score')].map(x=>x.textContent.trim()), cards:document.querySelectorAll('.policy-card').length}))
+await p.evaluate(()=>{location.hash='#view=profile'})
+await new Promise(r=>setTimeout(r,500))
+const profile = await p.evaluate(()=>({complete:document.querySelector('#main')?.textContent?.includes('匹配档案完整度'), missing:document.querySelectorAll('.missing-list .pill').length, text:document.querySelector('.card')?.textContent?.slice(0,220)}))
+// fill all required via edit modal
+await p.evaluate(()=>document.querySelector('[data-action="edit-profile"]')?.click())
+await new Promise(r=>setTimeout(r,300))
+await p.type('#f-age','58')
+await p.select('#f-region','河南')
+await p.select('#f-residence','异地长期居住')
+await p.select('#f-treatment','门诊放化疗')
+await p.type('#f-hospital','某某医院（测试）')
+await p.click('[data-submit-profile="edit"]')
+await new Promise(r=>setTimeout(r,900))
+await p.evaluate(()=>{location.hash='#view=match'})
+await new Promise(r=>setTimeout(r,500))
+const after = await p.evaluate(()=>({gate:!!document.querySelector('.setup-gate'), cards:document.querySelectorAll('.policy-card').length, score:document.querySelector('.score')?.textContent?.trim(), denom:document.querySelector('.match-copy')?.textContent?.trim().slice(0,60)}))
+const ok = home.gate && match.gate && match.cards === 0 && profile.missing === 5 && !after.gate && after.cards > 0 && /%/.test(after.score || '')
+console.log(JSON.stringify({url:URL,ok,home,match,profile,after},null,2))
+process.exit(ok ? 0 : 1)
+await b.close()

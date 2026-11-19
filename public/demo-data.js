@@ -17,6 +17,7 @@
   const FACT_DEFS = [
     { key: 'cancerType', label: '癌种', type: 'select', options: ['胰腺癌', '肺癌', '乳腺癌', '结直肠癌', '胃癌', '肝癌', '食管癌', '淋巴瘤', '白血病', '儿童肿瘤', '罕见肿瘤', '其他'] },
     { key: 'region', label: '参保地', type: 'select', options: ['北京', '上海', '广东', '浙江', '江苏', '山东', '河南', '四川', '湖北', '湖南', '河北', '福建', '安徽', '辽宁', '陕西', '其他'] },
+    { key: 'hospital', label: '治疗医院', type: 'text' },
     { key: 'insurance', label: '参保类型', type: 'select', options: ['职工医保', '城乡居民医保', '未参保', '不清楚'] },
     { key: 'age', label: '年龄', type: 'number' },
     { key: 'disability', label: '残疾等级', type: 'select', options: ['无', '一级', '二级', '三级', '四级', '未评定'] },
@@ -1059,7 +1060,7 @@
     key: 'demo-a', isDemo: true, name: '林女士（合成示例 A）', tag: '刚确诊 · 记录少 · 多处未知',
     headline: '46 岁，胰腺癌术后第 1 个月，职工医保，上海参保，正在准备第一次化疗。',
     facts: {
-      cancerType: '胰腺癌', region: '上海', insurance: '职工医保', age: 46,
+      cancerType: '胰腺癌', region: '上海', hospital: '上海某三甲医院（合成示例）', insurance: '职工医保', age: 46,
       disability: '未评定', income: '一般', hukou: '本地户籍', treatment: '住院治疗',
       residence: '本地', commercial: '不清楚', huiminbao: '不清楚', employment: '病假中', functionLimitation: '不清楚', pensionYears: '', annualSelfPay: '',
     },
@@ -1083,7 +1084,7 @@
     key: 'demo-b', isDemo: true, name: '周先生（合成示例 B）', tag: '长期随访 · 记录多 · 异地治疗',
     headline: '58 岁，肺癌 3 年，城乡居民医保（河南），异地长期居住在上海，二级残疾，低保边缘。',
     facts: {
-      cancerType: '肺癌', region: '河南', insurance: '城乡居民医保', age: 58,
+      cancerType: '肺癌', region: '河南', hospital: '上海某肿瘤专科医院（合成示例）', insurance: '城乡居民医保', age: 58,
       disability: '二级', income: '低保边缘', hukou: '本地户籍', treatment: '门诊放化疗',
       residence: '异地长期居住', commercial: '有', huiminbao: '有', employment: '病退/退休', functionLimitation: '有', pensionYears: 30, annualSelfPay: 3.3,
     },

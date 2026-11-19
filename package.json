@@ -49,7 +49,8 @@
     "check:client": "node scripts/build-client.mjs --check",
     "check:version": "node scripts/build-version.mjs --check",
     "check:agent-pane": "node scripts/check-agent-pane-contract.mjs .",
-    "check:gates": "node scripts/check-data-dir.mjs . && node scripts/check-trial-chain.mjs . && node scripts/check-patient-create.mjs . && node scripts/check-trial-snapshot.mjs . && node scripts/check-trial-matching.mjs ."
+    "check:gates": "node scripts/check-data-dir.mjs . && node scripts/check-trial-chain.mjs . && node scripts/check-patient-create.mjs . && node scripts/check-trial-snapshot.mjs . && node scripts/check-trial-matching.mjs .",
+    "probe:gate": "node scripts/probe-profile-gate.mjs http://127.0.0.1:7799/"
   },
   "dsh": {
     "bundle": {
