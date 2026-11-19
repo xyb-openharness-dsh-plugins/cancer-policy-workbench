@@ -1122,7 +1122,7 @@
       { id: 'e-a-2', kind: 'question', date: '2026-11-16', title: '要问医保办的三件事', text: '1) 门慢特认定能不能在医院办；2) 异地转诊要不要先开证明；3) 大病保险要不要单独申请。', private: false, source: '本人记录' },
       { id: 'e-a-3', kind: 'contact', date: '2026-11-16', title: '医院医保办', text: '门诊楼 1 层 8 号窗口，工作日上午。', private: false, source: '本人记录' },
       { id: 'e-a-4', kind: 'mind', date: '2026-11-17', title: '怕拖累家里', text: '不想让女儿知道费用的事。', private: true, source: '本人记录' },
-      { id: 'e-a-5', kind: 'expense', date: '2026-11-15', title: '第一次住院自付', text: '住院总费用 6.8 万，医保结算后自付 1.9 万；票据已装文件袋。', private: false, source: '医保结算单' },
+      { id: 'e-a-5', kind: 'expense', date: '2026-11-15', title: '第一次住院费用', text: '住院总费用 6.8 万；票据已装文件袋。', private: false, source: '医保结算单', data: { total: 68000, insurancePay: 49000, commercialPay: 0, fundPay: 0, selfPay: 19000, hospital: '上海某三甲医院（合成示例）', year: 2026 } },
     ],
     savedPolicies: ['yidi-longterm', 'slow-malignant'],
     savedTrials: [],
@@ -1148,7 +1148,7 @@
     ],
     entries: [
       { id: 'e-b-1', kind: 'application', date: '2026-10-25', title: '赠药项目补材料', text: '街道说低收入证明要 3 个工作日；先把发票和病理复印件寄过去。', private: false, source: '项目办电话' },
-      { id: 'e-b-2', kind: 'expense', date: '2026-11-02', title: '10 月门诊放化疗费用', text: '总费用 1.42 万，医保统筹支付 1.01 万，大病保险 0.08 万，自付 0.33 万。', private: false, source: '医保结算单' },
+      { id: 'e-b-2', kind: 'expense', date: '2026-11-02', title: '10 月门诊放化疗费用', text: '总费用 1.42 万，医保统筹支付 1.01 万，大病保险 0.08 万，自付 0.33 万。', private: false, source: '医保结算单', data: { total: 14200, insurancePay: 10100, commercialPay: 800, fundPay: 0, selfPay: 3300, hospital: '上海某肿瘤专科医院（合成示例）', year: 2026 } },
       { id: 'e-b-3', kind: 'document', date: '2026-09-18', title: '残疾人证（二级）', text: '2024 年评定，肢体二级；护理补贴申请用。', private: false, source: '残联' },
       { id: 'e-b-4', kind: 'note', date: '2026-11-08', title: '惠民保理赔注意', text: '客服说既往症免赔额 2 万，比例 30%；要把医保结算单和费用清单一起上传。', private: false, source: '客服电话' },
       { id: 'e-b-5', kind: 'contact', date: '2026-10-20', title: '户籍地街道民政窗口', text: '王老师，0394-xxxxxxx（示例）；周一至周五上午。', private: false, source: '本人记录' },
@@ -1156,7 +1156,7 @@
       { id: 'e-b-7', kind: 'question', date: '2026-11-12', title: '下次复诊问医生', text: '1) 现在能不能减量；2) 临床试验有没有适合的；3) 营养支持要不要加。', private: false, source: '本人记录' },
       { id: 'e-b-8', kind: 'mind', date: '2026-11-14', title: '夜里睡不好', text: '担心耐药，也担心钱。不想让老伴一个人扛。', private: true, source: '本人记录' },
       { id: 'e-b-9', kind: 'application', date: '2026-10-20', title: '护理补贴已受理', text: '街道收了材料，说等民政审定，预计 12 月初。', private: false, source: '街道回执' },
-      { id: 'e-b-10', kind: 'expense', date: '2023-09-05', title: '首次住院费用', text: '总费用 9.6 万，医保+大病保险后自付 2.7 万。', private: false, source: '结算单' },
+      { id: 'e-b-10', kind: 'expense', date: '2023-09-05', title: '首次住院费用', text: '总费用 9.6 万，医保+大病保险后自付 2.7 万。', private: false, source: '结算单', data: { total: 96000, insurancePay: 69000, commercialPay: 0, fundPay: 0, selfPay: 27000, hospital: '河南某三甲医院（合成示例）', year: 2023 } },
     ],
     savedPolicies: ['yidi-longterm', 'settlement-outpatient-slow', 'aid-cfchina-pap', 'disability-nursing', 'commercial-huiminbao'],
   }
@@ -1741,7 +1741,7 @@
   const DEMO_DATA = {
     meta: {
       title: '小保宝 · 肿瘤患者政策工作台',
-      version: '0.2.0',
+      version: '0.2.1',
       generatedAt: '2026-11-19',
       disclaimer: '所有政策为公开信息整理，不是官方认定；金额、比例、时限以参保地/经办机构最新答复为准。两套档案为合成示例，不冒充真实病历。',
       privacy: '本机数据，不上传；导出与 AI 上下文默认排除私密记录。',

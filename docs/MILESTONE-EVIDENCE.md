@@ -16,9 +16,9 @@
 
 ## M2 原型
 
-- 交付：`prototypes/v0.2/` 七件；16 路由（含 regions / communities / psych）；双档案 A/B；政策概要四段；整页详情。
+- 交付：`prototypes/v0.2/` 七件；17 路由（含 regions / communities / psych / expenses）；双档案 A/B；政策概要四段；整页详情。
 - 验证：
-  - `probe-cancer-policy-m2 --url http://127.0.0.1:8765/index.html` → 41/41（含地区政策入口、病友社区、心理与安宁）。
+  - `probe-cancer-policy-m2 --url http://127.0.0.1:8765/index.html` → 44/44（含地区政策入口、病友社区、心理与安宁、费用与报销）。
   - `probe-disease-primer --url ...` → 10/10；`--self-test` → 3 FAIL（P3/P5/P8），闸门会红。
   - 390 宽：`scrollWidth=clientWidth=390`。
 - 未验证：用户逐页确认；品牌名占位。
@@ -42,7 +42,7 @@
 - 交付：`dsh/index.js/server.js/workbench.js/readmodels.js/demo.js/store.js/services.js/paths.js`；`src/client.js→lib/client.js`；`public/` 七件；`scripts/dev-server.mjs`；`test/` 3 文件。
 - 验证：
   - `npm run check` exit 0（含五件门禁、AI 面板契约、public 令牌、占位符、文案红线）。
-  - `npm test` 22/22（pack 4 + 匹配 6 + 写入 3）。
+  - `npm test` 25/25（pack 4 + 匹配 6 + 写入 3）。
   - `npm run audit` 40/40 · 0 失败 · 0 待人工。
   - HTTP 实测：`POST /api/subjects` → profileKey；`entries/applications/privacy/saved` 同形回读；`/api/data-dir` 拒绝 home/Downloads/tmp、接受专用目录。
   - 浏览器实测：dev 新建档案 → reload 后 profileKey/记录仍在，`isDemo=false`。
@@ -50,7 +50,7 @@
 
 ## M6 装机
 
-- 命令：`npm pack`（182.2kB，36 files；sha256 d46475ee…）；`pnpm add -w <tgz>`；profile `dsh.profile.bundles` 追加本包。
+- 命令：`npm pack`（182.2kB，36 files；sha256 426cdac3…）；`pnpm add -w <tgz>`；profile `dsh.profile.bundles` 追加本包。
 - 验证：
   - `check-install.mjs` 判定目标 `/Users/.../dsh-desktop/harness/profiles/web`。
   - `check-profile.mjs`：`✓ @xyb-community/cancer-policy-workbench 0.2.0 1/3 public/ ✓ ✓`。

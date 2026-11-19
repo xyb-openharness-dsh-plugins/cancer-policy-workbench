@@ -29,3 +29,9 @@
 - sha256：`0950004ecb85fa8c28e5a226ee191af381b87c89caf8d82e2802c5c6c926ea7e`
 - 冻结日期：2026-11-19
 - 变更：`drug` 新增 `pap_text TEXT`（赠药/援助项目说明，不参与匹配判定）。
+
+## 0004_entry_expense.sql
+
+- sha256：`5c73a205f106dc81245a8ec6c95ca83cbcc06035413c12bd1c7d84490ed03419`
+- 冻结日期：2026-11-20
+- 变更：`entry` 新增 `data_json TEXT`；仅 expense 类存结构化费用拆分（总额/医保/商保/慈善/自付/医院/票据号/年度），不存匹配判定列。

@@ -38,7 +38,10 @@ test('写入闭环：新建档案/8 类记录/私密/收藏/申请，重开仍�
 
     const kinds = ['application', 'document', 'question', 'note', 'expense', 'contact', 'timeline', 'mind']
     const ids = []
-    for (const kind of kinds) ids.push(wb.addEntry(profileKey, kind, { title: kind + ' 记录', text: '内容', date: '2026-11-19' }).id)
+    for (const kind of kinds) {
+      const data = kind === 'expense' ? { total: 68000, insurancePay: 49000, commercialPay: 0, fundPay: 0, selfPay: 19000, hospital: '测试医院', year: 2026 } : undefined
+      ids.push(wb.addEntry(profileKey, kind, { title: kind + ' 记录', text: '内容', date: '2026-11-19', data }).id)
+    }
     wb.updateFacts(profileKey, { hospital: '测试医院', residence: '异地长期居住' })
     const app = wb.addApplication(profileKey, { targetKey: 'yidi-longterm', targetType: 'policy', title: '异地备案', status: '准备材料', dueOn: '2026-12-01' })
     wb.setPrivacy(profileKey, 'entry', ids[0], true)

@@ -13,7 +13,7 @@ import { createRequire } from 'node:module'
 const args = process.argv.slice(2)
 const urlArg = args.indexOf('--url') >= 0 ? args[args.indexOf('--url') + 1] : ''
 const URL = urlArg || 'http://127.0.0.1:8765/index.html'
-const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'communities', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings']
+const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'expenses', 'communities', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings']
 
 function loadPuppeteer() {
   const candidates = [
@@ -71,6 +71,18 @@ try {
     }
   })
   check('home:first-action', '胰腺癌档案“先办这三件”第 1 件是加入小胰宝社区', firstAction.cls.includes('first-action-community') && firstAction.children === 3 && firstAction.policyCards === 2 && firstAction.guideSteps === 2 && /小胰宝社区/.test(firstAction.text), JSON.stringify(firstAction))
+
+  // 费用与报销：汇总卡 + 明细表 + 政策联动
+  await page.evaluate(() => { location.hash = '#view=expenses' })
+  await new Promise((r) => setTimeout(r, 400))
+  const expenses = await page.evaluate(() => ({
+    stats: document.querySelectorAll('#main .stat').length,
+    rows: document.querySelectorAll('#main tbody tr').length,
+    hints: document.querySelectorAll('#main .notice.action').length,
+    syncBtn: !!document.querySelector('[data-sync-selfpay]'),
+    selfText: [...document.querySelectorAll('#main .stat b')].map((x) => x.textContent),
+  }))
+  check('expenses:summary', '费用页有汇总卡/明细/政策联动/同步按钮', expenses.stats >= 5 && expenses.rows >= 1 && expenses.hints >= 1 && expenses.syncBtn, JSON.stringify(expenses))
 
   // 匹配卡：分母与待确认口径
   await page.evaluate(() => { location.hash = '#view=match' })

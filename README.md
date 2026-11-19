@@ -43,6 +43,7 @@
 | 商保与二次理赔 | 惠民保/医疗险/重疾险、五步与材料四件套 |
 | 新特药/赠药 | 国谈/新特药目录、赠药/援助项目、从处方到赠药的费用路径 |
 | 申请台账 | 已开始的申请、状态、截止日、私密 |
+| 费用与报销 | 结构化费用记录（总额/医保/商保/慈善/自付）、年度汇总、政策联动、同步年度自付 |
 | 我的档案 | 双档案切换、新建（写 sqlite）、8 类记录 |
 | 设置与口径 | 资料目录、临床库状态、来源、版本 |
 
@@ -52,15 +53,21 @@
 | --- | --- |
 | ![政策总览](docs/screenshots/v0.2.0-home.png) | ![我的匹配](docs/screenshots/v0.2.0-match.png) |
 
-| 政策详情（整页） | 政策概要（?） |
+| 政策详情（整页） | 申请台账 |
 | --- | --- |
-| ![政策详情](docs/screenshots/v0.2.0-policy-detail.png) | ![政策概要](docs/screenshots/v0.2.0-primer.png) |
+| ![政策详情](docs/screenshots/v0.2.0-policy-detail.png) | ![申请台账](docs/screenshots/v0.2.0-applications.png) |
 
 | 新特药/赠药 | 地区政策入口 |
 | --- | --- |
 | ![新特药/赠药](docs/screenshots/v0.2.0-newdrugs.png) | ![地区政策入口](docs/screenshots/v0.2.0-regions.png) |
 
-| 病友社区 | 心理与安宁 |
+| 病友社区 | 费用与报销 |
+| --- | --- |
+| ![病友社区](docs/screenshots/v0.2.0-communities.png) | ![费用与报销](docs/screenshots/v0.2.1-expenses.png) |
+
+| 心理与安宁 | 政策概要（?） |
+| --- | --- |
+| ![心理与安宁](docs/screenshots/v0.2.0-psych.png) | ![政策概要](docs/screenshots/v0.2.0-primer.png) |
 | --- | --- |
 | ![病友社区](docs/screenshots/v0.2.0-communities.png) | ![心理与安宁](docs/screenshots/v0.2.0-psych.png) |
 

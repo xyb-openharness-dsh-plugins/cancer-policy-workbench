@@ -23,7 +23,7 @@
     { key: 'document', label: '材料/证件' },
     { key: 'question', label: '待问清单' },
     { key: 'note', label: '办理备注' },
-    { key: 'expense', label: '费用与票据' },
+    { key: 'expense', label: '费用与票据', structured: true },
     { key: 'contact', label: '联系方式' },
     { key: 'timeline', label: '关键时间点' },
     { key: 'mind', label: '心情/照护压力' },
@@ -49,6 +49,7 @@
     newDrugTab: 'drugs',
     newDrugKw: '',
     communityFilter: '全部',
+    expenseYear: '全部',
     appFilter: '全部',
     settingsTab: 'workspace',
     regionKey: 'national',
@@ -361,12 +362,13 @@
     { key: 'newdrugs', label: '新特药/赠药', icon: '药' },
     { group: '我的' },
     { key: 'applications', label: '申请台账', icon: '账' },
+    { key: 'expenses', label: '费用与报销', icon: '费' },
     { key: 'profile', label: '我的档案', icon: '档' },
     { key: 'settings', label: '设置与口径', icon: '⚙' },
   ]
 
   /* 探针覆盖清单：新增一级页必须同步这里与 scripts/probe-cancer-policy-m2.mjs。 */
-  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'communities', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings'];
+  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'communities', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'expenses', 'profile', 'settings'];
 
   const VIEW_META = {
     home: { title: '政策总览', crumb: '政策总览' },
@@ -383,6 +385,7 @@
     commercial: { title: '商保与二次理赔', crumb: '商保理赔' },
     newdrugs: { title: '新特药/赠药', crumb: '新特药/赠药' },
     applications: { title: '申请台账', crumb: '申请台账' },
+    expenses: { title: '费用与报销', crumb: '费用与报销' },
     profile: { title: '我的档案', crumb: '我的档案' },
     settings: { title: '设置与口径', crumb: '设置' },
   }
@@ -444,7 +447,7 @@
       home: renderHome, match: renderMatch, search: renderSearch, regions: renderRegions, insurance: renderInsurance,
       critical: renderCritical, disability: renderDisability, funds: renderFunds, communities: renderCommunities, psych: renderPsych, drugs: renderDrugs,
       commercial: renderCommercial, newdrugs: renderNewDrugs, applications: renderApplications,
-      profile: renderProfile, settings: renderSettings,
+      expenses: renderExpenses, profile: renderProfile, settings: renderSettings,
     }
     try {
       main.innerHTML = (map[S.view] || renderHome)()
@@ -549,6 +552,7 @@
           <div class="row"><span>进行中的申请</span><b>${activeApps.length} 项${privateApps ? `（另有 ${privateApps} 条私密不显示）` : ''}</b></div>
           <div class="row"><span>30 天内到期</span><b>${dueSoon.length} 项</b></div>
           <div class="row"><span>已收藏</span><b>${(p.savedPolicies || []).length} 项</b></div>
+          <div class="row"><span>年度自付（${new Date().getFullYear()}）</span><b>${(() => { const y = String(new Date().getFullYear()); const v = expenseSummary(expenseRecords(p).filter((r) => (r.date || '').startsWith(y) || String(r.data?.year) === y)).self; return v ? wan(v) : '—' })()}</b></div>
         </div>
       </section>
 
@@ -1163,6 +1167,119 @@
     `
   }
 
+  /* ---------------- 费用与报销 ---------------- */
+
+  function expenseRecords(profile) {
+    return ((profile && profile.entries) || []).filter((e) => e.kind === 'expense' && !e.private)
+  }
+
+  function expenseSelfPay(rec) {
+    const d = rec.data || {}
+    if (d.selfPay !== undefined && d.selfPay !== null && d.selfPay !== '') return Number(d.selfPay) || 0
+    const total = Number(d.total) || 0
+    return Math.max(0, total - (Number(d.insurancePay) || 0) - (Number(d.commercialPay) || 0) - (Number(d.fundPay) || 0))
+  }
+
+  function expenseYearOptions(records) {
+    const years = new Set()
+    for (const r of records) {
+      const y = (r.data && r.data.year) || (r.date || '').slice(0, 4)
+      if (y) years.add(String(y))
+    }
+    return [...years].sort((a, b) => b.localeCompare(a))
+  }
+
+  function expenseSummary(records) {
+    const out = { count: records.length, total: 0, insurance: 0, commercial: 0, fund: 0, self: 0, missing: 0 }
+    for (const r of records) {
+      const d = r.data
+      if (!d || !d.total) { out.missing++; continue }
+      out.total += Number(d.total) || 0
+      out.insurance += Number(d.insurancePay) || 0
+      out.commercial += Number(d.commercialPay) || 0
+      out.fund += Number(d.fundPay) || 0
+      out.self += expenseSelfPay(r)
+    }
+    return out
+  }
+
+  function wan(n) {
+    return `${(Number(n) / 10000).toFixed(2)} 万`
+  }
+
+  function renderExpenses() {
+    const p = currentProfile()
+    const all = expenseRecords(p)
+    const privateCount = ((p.entries || []).filter((e) => e.kind === 'expense')).length - all.length
+    const years = expenseYearOptions(all)
+    if (S.expenseYear !== '全部' && !years.includes(S.expenseYear)) S.expenseYear = '全部'
+    const records = S.expenseYear === '全部' ? all : all.filter((r) => (r.date || '').startsWith(S.expenseYear) || String(r.data?.year) === S.expenseYear)
+    const sum = expenseSummary(records)
+    const wanSelf = wan(sum.self)
+    const hints = []
+    if (sum.self >= 15000) hints.push({ text: `年度自付已超过 1.5 万，可在个税年度汇算申报“大病医疗专项附加扣除”（限额 8 万）`, view: 'search', label: '看个税扣除' })
+    if (sum.self >= 20000) hints.push({ text: `自付金额较高，可申请医疗救助或“因病致贫重病患者”认定（当地起付线/比例为准）`, view: 'critical', label: '看救助路径' })
+    hints.push({ text: '大病保险随居民医保自动结算；核对结算单上的“大病保险支付”一栏，漏了就打 12393', view: 'critical', label: '看大病保险' })
+    const rows = records.map((r) => `<tr>
+      <td>${esc(r.date || '—')}</td>
+      <td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.data?.hospital || '医院未填')}</span></td>
+      <td class="tnum">${r.data?.total ? esc(String(r.data.total)) : '<span class="muted">缺</span>'}</td>
+      <td class="tnum">${r.data?.insurancePay !== undefined && r.data?.insurancePay !== '' ? esc(String(r.data.insurancePay)) : '<span class="muted">缺</span>'}</td>
+      <td class="tnum">${r.data?.commercialPay !== undefined && r.data?.commercialPay !== '' ? esc(String(r.data.commercialPay)) : '<span class="muted">缺</span>'}</td>
+      <td class="tnum">${r.data?.fundPay !== undefined && r.data?.fundPay !== '' ? esc(String(r.data.fundPay)) : '<span class="muted">缺</span>'}</td>
+      <td class="tnum"><b>${esc(String(expenseSelfPay(r)))}</b></td>
+      <td>${r.data ? '' : '<span class="pill warn">缺结构化字段</span>'}</td>
+    </tr>`).join('')
+    return `
+      <section class="page-head"><div><h1>费用与报销</h1><p>把“费用与票据”记成结构化费用：总额、医保、商保/惠民保、慈善赠药、自付。私密费用记录不进入本页与汇总。金额单位为元，政策联动只做提醒，不代表资格认定。</p></div>
+        <div class="spacer"></div>
+        <button class="btn primary" data-action="add-entry" data-kind="expense">＋ 新增费用记录</button>
+      </section>
+      <div class="filters">
+        <select data-filter="expenseYear" aria-label="选择年度">
+          <option value="全部" ${S.expenseYear === '全部' ? 'selected' : ''}>全部年度</option>
+          ${years.map((y) => `<option value="${esc(y)}" ${S.expenseYear === y ? 'selected' : ''}>${esc(y)} 年</option>`).join('')}
+        </select>
+        <span class="muted">${records.length} 条费用记录${privateCount ? ` · 另有 ${privateCount} 条私密不含` : ''}</span>
+      </div>
+      <div class="grid-3">
+        <div class="card stat"><b>${wan(sum.total)}</b><span>总费用（全部年度口径）</span></div>
+        <div class="card stat"><b>${wan(sum.insurance)}</b><span>医保支付</span></div>
+        <div class="card stat"><b>${wan(sum.commercial)}</b><span>商保/惠民保支付</span></div>
+        <div class="card stat"><b>${wan(sum.fund)}</b><span>慈善/赠药支付</span></div>
+        <div class="card stat"><b>${wanSelf}</b><span>个人自付合计</span></div>
+        <div class="card stat"><b>${sum.missing}</b><span>缺结构化字段的记录</span></div>
+      </div>
+      ${hints.map((h) => `<div class="notice action" style="margin-top:12px"><b>${esc(h.text)}</b><button class="btn small" data-view="${h.view}">${esc(h.label)}</button></div>`).join('')}
+      <div class="card" style="margin-top:14px"><div class="card-foot"><span class="muted">把算好的年度自付写回档案，匹配会自动用它对照救助/个税门槛。</span><button class="btn" data-sync-selfpay="${esc(S.expenseYear === '全部' ? String(new Date().getFullYear()) : S.expenseYear)}">同步 ${esc(S.expenseYear === '全部' ? String(new Date().getFullYear()) : S.expenseYear)} 年度自付到档案</button></div></div>
+      <div class="section-title"><h2>费用明细</h2><span>按日期倒序；金额单位元</span></div>
+      ${records.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>日期</th><th>费用记录</th><th>总费用</th><th>医保</th><th>商保/惠民保</th><th>慈善/赠药</th><th>自付</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>` : '<div class="empty" style="margin-top:12px"><h3>还没有费用记录</h3><p>从住院结算单开始记：总额、医保支付、自付。私密记录不会出现在这里。</p><button class="btn primary" data-action="add-entry" data-kind="expense">新增费用记录</button></div>'}
+    `
+  }
+
+  async function syncAnnualSelfPay(year) {
+    const p = currentProfile()
+    const records = expenseRecords(p).filter((r) => (r.date || '').startsWith(year) || String(r.data?.year) === year)
+    const selfYuan = expenseSummary(records).self
+    const wanValue = Number((selfYuan / 10000).toFixed(2))
+    try {
+      if (IS_HOSTED) {
+        await api(`/subjects/${encodeURIComponent(S.profileKey)}/facts`, { facts: { annualSelfPay: wanValue } })
+        await refreshBootstrap()
+        toast(`${year} 年度自付 ${wanValue} 万已写入档案；匹配已按新数值重算`)
+      } else {
+        p.facts = { ...(p.facts || {}), annualSelfPay: wanValue }
+        toast(`演示态：${year} 年度自付 ${wanValue} 万已写入内存档案；刷新重置`, 'warn')
+      }
+      render()
+    } catch (error) {
+      toast('同步失败：' + error.message, 'danger')
+    }
+  }
+
   function renderApplications() {
     const p = currentProfile()
     const apps = (p.applications || []).slice().sort((a, b) => (a.dueOn || '9999').localeCompare(b.dueOn || '9999'))
@@ -1460,19 +1577,58 @@
     }
   }
 
-  function openEntryForm() {
-    const kinds = ENTRY_KINDS.map((k) => `<option value="${k.key}">${k.label}</option>`).join('')
+  function toggleExpenseFields(kind) {
+    const box = $('#expense-fields')
+    if (box) box.hidden = kind !== 'expense'
+    updateSelfPayPreview()
+  }
+
+  function readExpenseForm() {
+    const num = (sel) => { const el = $(sel); const v = el ? Number(el.value) : 0; return Number.isFinite(v) ? v : 0 }
+    return {
+      total: num('#x-total'),
+      insurancePay: num('#x-insurance'),
+      commercialPay: num('#x-commercial'),
+      fundPay: num('#x-fund'),
+      hospital: ($('#x-hospital')?.value || '').trim(),
+      year: Number($('#x-year')?.value) || Number((todayISO()).slice(0, 4)),
+    }
+  }
+
+  function updateSelfPayPreview() {
+    const out = $('#x-selfpay')
+    if (!out || $('#expense-fields')?.hidden) return
+    const d = readExpenseForm()
+    const self = Math.max(0, d.total - d.insurancePay - d.commercialPay - d.fundPay)
+    out.textContent = `${self} 元（${wan(self)}）`
+  }
+
+  function openEntryForm(presetKind) {
+    const kind = presetKind || 'question'
+    const kinds = ENTRY_KINDS.map((k) => `<option value="${k.key}" ${k.key === kind ? 'selected' : ''}>${k.label}</option>`).join('')
+    const year = String(new Date().getFullYear())
     openModal('新增记录', `
       <div class="form-grid">
         <div class="field"><label for="e-kind">类型</label><select id="e-kind" data-entry="kind">${kinds}</select></div>
         <div class="field"><label for="e-date">日期</label><input id="e-date" data-entry="date" type="date" value="${todayISO()}"></div>
         <div class="field full"><label for="e-title">标题</label><input id="e-title" data-entry="title" type="text" placeholder="例如：病理报告待复印 / 要问医保办的三件事" maxlength="80"></div>
         <div class="field full"><label for="e-text">内容</label><textarea id="e-text" data-entry="text" placeholder="写你确认过的事实；不确定的写“待确认”。"></textarea></div>
+        <div id="expense-fields" class="form-grid" style="grid-column:1/-1" hidden>
+          <div class="field"><label for="x-total">费用总额（元）</label><input id="x-total" data-expense="total" type="number" min="0" inputmode="numeric" placeholder="如 68000"></div>
+          <div class="field"><label for="x-insurance">医保支付（元）</label><input id="x-insurance" data-expense="insurancePay" type="number" min="0" inputmode="numeric" placeholder="如 49000"></div>
+          <div class="field"><label for="x-commercial">商保/惠民保（元）</label><input id="x-commercial" data-expense="commercialPay" type="number" min="0" inputmode="numeric" placeholder="如 800"></div>
+          <div class="field"><label for="x-fund">慈善/赠药（元）</label><input id="x-fund" data-expense="fundPay" type="number" min="0" inputmode="numeric" placeholder="如 0"></div>
+          <div class="field"><label for="x-selfpay">自付（自动计算）</label><input id="x-selfpay" type="text" readonly value="0 元"></div>
+          <div class="field"><label for="x-hospital">就诊医院</label><input id="x-hospital" data-expense="hospital" type="text" placeholder="如 上海某三甲医院"></div>
+          <div class="field"><label for="x-year">费用年度</label><input id="x-year" data-expense="year" type="number" min="2000" max="2100" value="${year}"></div>
+          <div class="field"><label>票据</label><span class="hint">原件自存；本台只记金额与来源，不上传票据。</span></div>
+        </div>
         <div class="field full"><label><input type="checkbox" data-entry="private"> 设为私密（不进导出/AI 上下文）</label></div>
       </div>
       <p class="form-error" id="entry-error" hidden></p>
-      <p class="muted" style="margin-bottom:0">${IS_HOSTED ? '保存后写入本机 sqlite，刷新仍在。' : '演示态：只在本页内存，刷新重置。'}</p>
+      <p class="muted" style="margin-bottom:0">${IS_HOSTED ? '保存后写入本机 sqlite，刷新仍在。' : '演示态：只在本页内存，刷新重置。'}费用类记录请填金额，便于年度汇总与政策联动。</p>
     `, `<button class="btn" data-close-modal>取消</button><button class="btn primary" data-submit-entry>保存记录</button>`)
+    toggleExpenseFields(kind)
   }
 
   async function submitEntry() {
@@ -1482,17 +1638,23 @@
     })
     const errorEl = $('#entry-error')
     if (!values.title) { if (errorEl) { errorEl.hidden = false; errorEl.textContent = '请填标题' } return }
+    let data = null
+    if (values.kind === 'expense') {
+      const d = readExpenseForm()
+      if (!d.total) { if (errorEl) { errorEl.hidden = false; errorEl.textContent = '费用类记录请填写费用总额' } return }
+      data = { ...d, selfPay: Math.max(0, d.total - d.insurancePay - d.commercialPay - d.fundPay) }
+    }
     try {
       if (IS_HOSTED) {
         await api(`/subjects/${encodeURIComponent(S.profileKey)}/entries`, {
-          kind: values.kind, date: values.date, title: values.title, text: values.text, private: !!values.private,
+          kind: values.kind, date: values.date, title: values.title, text: values.text, private: !!values.private, data,
         })
         await refreshBootstrap()
         toast('已保存到本机数据库')
       } else {
         const p = currentProfile()
         p.entries = p.entries || []
-        p.entries.push({ id: 'local-e-' + Date.now().toString(36), kind: values.kind, date: values.date, title: values.title, text: values.text, private: !!values.private, source: '本人记录' })
+        p.entries.push({ id: 'local-e-' + Date.now().toString(36), kind: values.kind, date: values.date, title: values.title, text: values.text, private: !!values.private, source: '本人记录', data })
         toast('演示态：记录只在本页内存，刷新会重置', 'warn')
       }
       closeModal()
@@ -1783,7 +1945,7 @@
   }
 
   function onDocumentClick(e) {
-    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-save-policy], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-match-group], [data-app-filter], [data-settings-tab], [data-newdrug-tab], [data-community-filter], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
+    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-save-policy], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-match-group], [data-app-filter], [data-settings-tab], [data-newdrug-tab], [data-community-filter], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-sync-selfpay], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
     if (!t) return
 
     if (t.hasAttribute('data-external')) { e.preventDefault(); openExternal(t.getAttribute('data-external')); return }
@@ -1817,6 +1979,7 @@
     }
     if (t.hasAttribute('data-toggle-privacy')) { togglePrivacy(t.getAttribute('data-toggle-privacy')); return }
     if (t.hasAttribute('data-toggle-app-private')) { toggleAppPrivate(t.getAttribute('data-toggle-app-private')); return }
+    if (t.hasAttribute('data-sync-selfpay')) { syncAnnualSelfPay(t.getAttribute('data-sync-selfpay')); return }
     if (t.hasAttribute('data-page-back') || t.hasAttribute('data-page-close')) { e.preventDefault(); closePageViaHistory(); return }
     if (t.hasAttribute('data-close-modal') || t.hasAttribute('data-modal-scrim')) { if (t.hasAttribute('data-modal-scrim') && e.target !== t) return; closeModal(); return }
     if (t.hasAttribute('data-close-agent')) { const d = $('#agent-demo'); if (d) d.remove(); return }
@@ -1830,7 +1993,7 @@
       case 'profiles': openProfileSwitcher(); break
       case 'new-profile': closeModal(); openProfileForm(null); break
       case 'edit-profile': closeModal(); openProfileForm(currentProfile()); break
-      case 'add-entry': openEntryForm(); break
+      case 'add-entry': openEntryForm(t.getAttribute('data-kind') || undefined); break
       case 'add-application': openApplicationForm(); break
       case 'export': exportProfile(); break
       case 'font': S.large = !S.large; document.body.classList.toggle('large', S.large); $('#font-toggle')?.setAttribute('aria-pressed', String(S.large)); render(); break
@@ -1864,7 +2027,10 @@
   }
 
   function onInput(e) {
-    const el = e.target.closest('[data-filter]')
+    const target = e.target
+    if (target && target.id === 'e-kind') { toggleExpenseFields(target.value); return }
+    if (target && target.closest && target.closest('#expense-fields')) { updateSelfPayPreview(); return }
+    const el = target.closest('[data-filter]')
     if (!el) return
     const key = el.getAttribute('data-filter')
     if (key === 'newDrugKw') S.newDrugKw = el.value
@@ -1949,7 +2115,7 @@
 
   /* 供 Node 侧测试复用匹配口径（不依赖 DOM） */
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { evalCriterion, matchTarget, scopeCriteria, isForbiddenDir, isUnknown, requiredMissing, isMatchReady, REQUIRED_FACTS }
+    module.exports = { evalCriterion, matchTarget, scopeCriteria, isForbiddenDir, isUnknown, requiredMissing, isMatchReady, expenseSummary, expenseSelfPay, expenseRecords, REQUIRED_FACTS }
   }
-  window.CANCER_POLICY_APP = { matchTarget, evalCriterion, isForbiddenDir, isUnknown, requiredMissing, isMatchReady, REQUIRED_FACTS, state: S }
+  window.CANCER_POLICY_APP = { matchTarget, evalCriterion, isForbiddenDir, isUnknown, requiredMissing, isMatchReady, expenseSummary, expenseSelfPay, expenseRecords, expenseYearOptions, REQUIRED_FACTS, state: S }
 })()

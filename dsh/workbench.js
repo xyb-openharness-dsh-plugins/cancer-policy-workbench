@@ -170,8 +170,9 @@ export class Workbench {
     const title = String(data.title || '').trim()
     if (!title) throw new Error('记录标题不能为空')
     const id = genId('entry')
-    this.db.prepare(`INSERT INTO entry (id, profile_key, kind, entry_date, title, text, source_note, is_private)
-      VALUES (?,?,?,?,?,?,?,?)`).run(id, profileKey, kind, data.date || null, title.slice(0, 120), data.text || null, data.source || '本人记录', data.private ? 1 : 0)
+    const dataJson = data.data && typeof data.data === 'object' ? JSON.stringify(data.data) : null
+    this.db.prepare(`INSERT INTO entry (id, profile_key, kind, entry_date, title, text, source_note, is_private, data_json)
+      VALUES (?,?,?,?,?,?,?,?,?)`).run(id, profileKey, kind, data.date || null, title.slice(0, 120), data.text || null, data.source || '本人记录', data.private ? 1 : 0, dataJson)
     return { id }
   }
 

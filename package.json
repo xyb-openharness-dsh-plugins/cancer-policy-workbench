@@ -1,6 +1,6 @@
 {
   "name": "@xyb-community/cancer-policy-workbench",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "面向肿瘤患者与家属的政策工作台：按癌种、参保地与家庭情况聚合医保异地就医、门诊慢特病、大病保险与医疗救助、残疾与护理补贴、基金会赠药与专项基金、医保目录药品、商业保险二次理赔，并把申请材料与进度记进本机台账。",
   "private": true,
   "type": "module",

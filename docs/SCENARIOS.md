@@ -1,6 +1,6 @@
 # 场景清单与双向映射
 
-> 状态：设计假设 + 公开患者叙述整理；**0 访谈**。每条场景映射到页面、数据、验收；孤儿页 = 0（16 个一级页均被 P1–P12 覆盖）。
+> 状态：设计假设 + 公开患者叙述整理；**0 访谈**。每条场景映射到页面、数据、验收；孤儿页 = 0（17 个一级页均被 P1–P13 覆盖）。
 
 | ID | 场景（触发 → 产物） | 页面 | 数据 | 验收 |
 | --- | --- | --- | --- | --- |
@@ -25,9 +25,10 @@
 | S19 | 不知道自己参保地该去哪个官网 → 城市入口与关键词 | regions | regionHubs + insuranceRules | 9 hub；点开官方入口；设为参保地才改档案 |
 | S20 | 确诊后想找同病种病友 → 小胰宝/熊猫/086/四叶草/肺腾/妍康 | communities | patientCommunities | 6 个社区；按癌种筛选；小胰宝优先 |
 | S21 | 焦虑/失眠或家属面对临终与丧亲 → 小馨宝心理社区/热线/安宁/哀伤 | psych | psychSupport | 6 类 14 条；小馨宝（小胰宝姊妹）；危机提示 12356/120/110 |
+| S22 | 出院结算后想知道“到底自付多少、还能申请什么” → 结构化费用汇总与政策联动 | expenses | entry.data_json | 年度汇总卡；≥1.5 万提示个税；≥2 万提示救助；可同步 annualSelfPay |
 
 ## 覆盖检查
 
-- 14 个一级页均至少被一条场景经过：home(S1)、match(S1/S3)、search(S12/S13)、regions(S19)、insurance(S2/S3/S16/S17)、critical(S4)、disability(S5/S6)、funds(S7/S8/S9/S18)、communities(S20)、psych(S21)、drugs(S10)、commercial(S11)、newdrugs(S14)、applications(S15)、profile(S18)、settings(全局)。
+- 14 个一级页均至少被一条场景经过：home(S1)、match(S1/S3)、search(S12/S13)、regions(S19)、insurance(S2/S3/S16/S17)、critical(S4)、disability(S5/S6)、funds(S7/S8/S9/S18)、communities(S20)、psych(S21)、drugs(S10)、expenses(S22)、commercial(S11)、newdrugs(S14)、applications(S15)、profile(S18)、settings(全局)。
 - 暂缓/未实现：代记与授权（P0 未做）、跨省通办线上办理直连（只给入口）、政策变更订阅（未做）、多语言（未做）。
 - 空壳页：0；每个一级页有真实数据与空态。

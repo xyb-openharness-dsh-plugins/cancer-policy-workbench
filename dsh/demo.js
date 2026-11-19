@@ -84,8 +84,8 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
     (id, profile_key, target_key, target_type, title, status, started_on, due_on, note, is_private)
     VALUES (?,?,?,?,?,?,?,?,?,?)`)
   const insertEntry = db.prepare(`INSERT OR REPLACE INTO entry
-    (id, profile_key, kind, entry_date, title, text, source_note, is_private)
-    VALUES (?,?,?,?,?,?,?,?)`)
+    (id, profile_key, kind, entry_date, title, text, source_note, is_private, data_json)
+    VALUES (?,?,?,?,?,?,?,?,?)`)
   const insertSaved = db.prepare(`INSERT OR REPLACE INTO saved
     (profile_key, kind, saved_key, state, saved_on) VALUES (?,?,?,?,?)`)
 
@@ -102,7 +102,7 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
       insertApp.run(a.id, key, a.targetKey || null, a.targetType || 'policy', a.title, a.status || '准备材料', a.startedOn || null, a.dueOn || null, a.note || null, a.private ? 1 : 0)
     }
     for (const e of p.entries || []) {
-      insertEntry.run(e.id, key, e.kind, e.date || null, e.title, e.text || null, e.source || null, e.private ? 1 : 0)
+      insertEntry.run(e.id, key, e.kind, e.date || null, e.title, e.text || null, e.source || null, e.private ? 1 : 0, e.data ? JSON.stringify(e.data) : null)
     }
     for (const sk of p.savedPolicies || []) insertSaved.run(key, 'policy', sk, '收藏', now.slice(0, 10))
     for (const sk of p.savedTrials || []) insertSaved.run(key, 'trial', sk, '收藏', now.slice(0, 10))
