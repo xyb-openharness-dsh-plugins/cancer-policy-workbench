@@ -30,7 +30,7 @@
 ## 资产
 
 - `xyb-community-cancer-policy-workbench-0.2.0.tgz`
-- sha256：`35b3c517702b6d961429e09a33d41bcf917ec5dbdf74d377f177af272355e3d1`
+- sha256：`c47e8501c35369f82466ad462635f1498900f8a28a0dbf018749b33e927b6c3d`
 
 ## 已知边界
 

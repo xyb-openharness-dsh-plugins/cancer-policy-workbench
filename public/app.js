@@ -548,6 +548,25 @@
       </section>
 
       ${dueSoon.length ? `<div class="notice danger"><b>有 ${dueSoon.length} 项申请临近截止：</b>${dueSoon.map((a) => `${esc(a.title)}（${esc(a.dueOn)}）`).join(' · ')}。以经办机构实际受理时间为准。</div>` : ''}
+      ${p.facts?.cancerType === '胰腺癌' ? (() => {
+        const community = (S.data.psychSupport || []).find((x) => x.featured)
+        if (!community) return ''
+        return `<section class="card featured-community" style="margin-bottom:16px">
+          <div class="card-top"><span class="pill danger">优先推荐</span><span class="pill soft">胰腺癌专病社区</span></div>
+          <h2 style="margin:6px 0 8px">${esc(community.title)}</h2>
+          <p style="margin:0 0 10px;color:var(--ink-2)">${esc(community.summary)}</p>
+          <div class="join-guide">
+            <b>加入路径</b>
+            <ol>${(community.joinGuide || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ol>
+            <div class="card-foot">
+              <button class="btn small primary" data-copy-text="加群">复制「加群」</button>
+              <button class="btn small" data-external="https://www.xiaoyibao.com.cn/">官网 ↗</button>
+              <button class="btn small ghost" data-view="psych">心理与安宁</button>
+            </div>
+          </div>
+          <p class="muted" style="margin-bottom:0">公益、不向病人收费；AI 输出只作信息参考，诊疗以主管医生为准。</p>
+        </section>`
+      })() : ''}
 
       <div class="section-title"><h2>先办这三件</h2><span>按条件符合度排序，不代表资格认定</span></div>
       <div class="grid">
@@ -898,22 +917,24 @@
   function renderPsych() {
     const items = S.data.psychSupport || []
     const groups = [
+      ['community', '优先推荐：病友社区', '胰腺癌患者家属优先；其他癌种可看下方康复组织'],
       ['hotline', '心理支持热线', '先打热线；危机情况直接 12356 / 120 / 110'],
       ['org', '癌症患者心理与康复组织', '病友组织、社工与康复活动'],
       ['hospice', '安宁疗护', '缓解症状、照护与生命尊严，不加速也不拖延死亡'],
       ['advance', '逝者关怀 / 生前预嘱', '提前表达意愿，减少家属决策压力'],
       ['grief', '哀伤支持', '丧亲后的陪伴与辅导'],
     ]
-    const typeLabel = { hotline: '热线', org: '公益组织', hospice: '安宁疗护', advance: '生前预嘱', grief: '哀伤支持' }
-    const card = (x) => `<article class="card psych-card">
-      <div class="card-top"><span class="pill ${x.type === 'hotline' ? 'danger' : x.type === 'hospice' ? 'ok' : 'action'}">${esc(typeLabel[x.type] || x.type)}</span><span class="pill soft">${esc(x.area || '')}</span></div>
+    const typeLabel = { community: '病友社区', hotline: '热线', org: '公益组织', hospice: '安宁疗护', advance: '生前预嘱', grief: '哀伤支持' }
+    const card = (x) => `<article class="card psych-card${x.featured ? ' featured-community' : ''}">
+      <div class="card-top">${x.featured ? '<span class="pill danger">优先推荐</span>' : ''}<span class="pill ${x.type === 'hotline' ? 'danger' : x.type === 'hospice' ? 'ok' : 'action'}">${esc(typeLabel[x.type] || x.type)}</span><span class="pill soft">${esc(x.area || '')}</span></div>
       <h3>${esc(x.title)}</h3>
       <p>${esc(x.summary)}</p>
+      ${(x.joinGuide || []).length ? `<div class="join-guide"><b>加入路径</b><ol>${x.joinGuide.map((g) => `<li>${esc(g)}</li>`).join('')}</ol><button class="btn small primary" data-copy-text="加群">复制「加群」</button></div>` : ''}
       <div class="psych-contact">
-        ${x.phone ? `<b class="psych-phone${x.phone.length > 16 ? ' small' : ''}">${esc(x.phone)}</b>` : '<span class="muted">电话以官网/公众号公布为准</span>'}
+        ${x.phone ? `<b class="psych-phone${x.phone.length > 16 ? ' small' : ''}">${esc(x.phone)}</b>` : x.email ? `<b class="psych-phone small">${esc(x.email)}</b>` : '<span class="muted">电话以官网/公众号公布为准</span>'}
         <small>${esc(x.hours || '')}${x.org ? ' · ' + esc(x.org) : ''}</small>
       </div>
-      <div class="card-foot">${(x.online || []).map((o) => `<button class="btn small" data-external="${esc(o.url)}">${esc(o.label)} ↗</button>`).join(' ')}<span class="muted">来源：${esc(x.org || '')}</span></div>
+      <div class="card-foot">${(x.online || []).map((o) => o.url ? `<button class="btn small" data-external="${esc(o.url)}">${esc(o.label)} ↗</button>` : `<span class="pill soft">${esc(o.label)}</span>`).join(' ')}<span class="muted">来源：${esc(x.org || '')}</span></div>
     </article>`
     return `
       <section class="page-head"><div><h1>心理与安宁</h1><p>癌症患者与家属的心理支持热线、病友/康复组织、安宁疗护、生前预嘱与哀伤支持。这里只做入口整理，不提供心理咨询或医疗建议。</p></div></section>

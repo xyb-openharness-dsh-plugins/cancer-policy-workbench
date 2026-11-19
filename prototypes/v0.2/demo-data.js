@@ -1173,6 +1173,24 @@
    */
   const PSYCH_SUPPORT = [
     {
+      key: 'community-xiaoyibao', type: 'community', featured: true,
+      title: '小胰宝社区 · 胰腺癌患者家属 AI 全程关怀',
+      org: '小胰宝社区（小X宝社区 / 天工开物基金会）',
+      phone: '', email: 'service@xiaoyibao.com.cn', hours: '7×24 小时 AI 助手（公益）', area: '全国 / 线上',
+      summary: '国内首个结合 AI 能力、面向胰腺癌患者及家属的全程关怀社区：AI 助手、病友宝典、临床试验检索、心理与营养信息支持；开源公益，不向病人收费。',
+      joinGuide: [
+        '微信搜索并关注公众号「小胰宝助手」',
+        '在公众号对话框发送「加群」，按回复获取社群入群路径',
+      ],
+      online: [
+        { label: '微信公众号：小胰宝助手（微信搜索）', path: '关注后发送「加群」' },
+        { label: 'AI 助手', url: 'https://chat.xiaoyibao.com.cn/' },
+        { label: '官网', url: 'https://www.xiaoyibao.com.cn/' },
+        { label: '小红书：小胰宝宝', path: '小红书搜索“小胰宝宝”' },
+      ],
+      source: 'https://www.xiaoyibao.com.cn/',
+    },
+    {
       key: 'psych-12356', type: 'hotline', title: '全国心理援助热线 12356', org: '国家卫生健康委', phone: '12356', hours: '7×24 小时', area: '全国',
       summary: '全国统一心理援助热线，提供心理健康科普、情绪疏导与危机干预；公益免费，仅承担通讯费。',
       online: [], source: 'https://www.nhc.gov.cn/xcs/c100122/202412/01fe4c5b70b149cd86ce685893f87adb.shtml',
