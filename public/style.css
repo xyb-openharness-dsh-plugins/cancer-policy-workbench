@@ -138,7 +138,20 @@ button { cursor: pointer; }
 .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
 .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 13px; max-width: 78ch; }
 .page-head .spacer { flex: 1; }
-.section-title { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 10px; }
+.section-title {
+  position: relative;
+  display: flex; align-items: baseline; gap: 10px;
+  margin: 24px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.section-title::after {
+  content: "";
+  position: absolute; left: 0; bottom: -1px;
+  width: 56px; height: 2px;
+  background: var(--brand);
+  border-radius: 2px;
+}
 .section-title h2 { margin: 0; font-size: 17px; }
 .section-title span { color: var(--muted); font-size: 12.5px; }
 
