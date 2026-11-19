@@ -6,7 +6,7 @@
  *
  * 不要直接改 lib/client.js：那是 npm run build:client 从本文件生成的产物。
  */
-export const INJECT = ['desktopWorkbenches']
+export const INJECT = ['desktopWorkbenches', 'sessions']
 
 const h = React.createElement
 

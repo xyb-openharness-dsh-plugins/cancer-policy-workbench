@@ -1,5 +1,11 @@
 # 变更记录
 
+## 0.2.2 — 2026-11-20（装机修复）
+
+- 修复激活失败：`INJECT` 补声明 `sessions`（Panel 渲染时 currentSession 回退路径会读 ctx.sessions，未声明触发 Cordis 守卫 → "1 entry did not activate"）。
+- 修复装机链路：profile 的 file: 依赖钉着旧 tgz 时删除旧 tgz 会让 `pnpm add` ENOENT、node_modules 缺失；改为指向 0.2.2 tgz 后恢复。
+- 宿主侧加载已验证：dshHomePath 数据目录已生成（cancer-policy-workbench.sqlite）；页面人眼确认待用户在 Desktop 内进行。
+
 ## 0.2.1 — 2026-11-20
 
 - 新增「费用与报销」一级页：结构化费用记录（总额/医保/商保惠民保/慈善赠药/自付/医院/年度）、年度汇总卡、政策联动提醒（个税扣除/医疗救助/大病保险）、一键同步年度自付到档案参与匹配。

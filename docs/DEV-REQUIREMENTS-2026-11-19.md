@@ -68,3 +68,5 @@
 | 3 | 集合类测试写死精确总数，数据增补即连环红 | `test/handling` `>=40`、`test/psych-support` `>=13` 先后失效 | 集合断言用 `>= N` + 必须存在的关键项；精确计数仅用于防多/防漏 |
 | 4 | 结构化记录不要另建表/另存判定列 | 费用记录用 `entry.data_json`（migration 0004），匹配派生值仍读时算 | `schema/freeze-contract.md` 0004；私密费用不进汇总/导出/AI |
 | 5 | 临时验证用的自定义域名路由要清理 | `yyj.xiaoyibao.com.cn/cancer-policy-demo` 验证后已 `tcb routes delete --yes` | 演示发布后检查 `tcb routes list`，不留死路由 |
+| 6 | profile 的 file: 依赖钉旧 tgz；删旧 tgz → `pnpm add` ENOENT、node_modules 缺失 | 0.2.2 重装实测：工作台从 Desktop 消失（用户报告"没有安装成功"） | 重装顺序：打新 tgz → 改 dep → `pnpm install`；判据落到 `node_modules/<pkg>/package.json` version（starter docs/41） |
+| 7 | 客户端 INJECT 缺 `sessions` → 激活失败（无归属行，只有恢复循环反复 loading） | 0.2.2 修复实测：INJECT 补 sessions 后宿主侧加载成功（sqlite 已生成） | `scripts/check-inject.mjs .` 断言"读 ctx.sessions 必须声明"；家族基线 `['desktopWorkbenches','sessions']`（L137） |
