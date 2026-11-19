@@ -58,3 +58,13 @@
 | `check-placeholder-free.mjs` 增加家族注入面白名单（`__API_BASE__` 等 6 个） | starter 下发的脚本把设计注入令牌当漏替换，与 `check-public-tokens` 自相矛盾（LESSONS L839 已记录但模板未落地）；白名单外 `__NAME__` 仍报红，`--self-test` 仍红 | 待晨审；已回流 starter |
 | 政策条目金额/比例多为“示例地区” | 全国不统一，无法给单一数值；写死会误导 | 待晨审；后续按用户参保地补 |
 | 临床线下线、快照留档 | 用户要求改为新特药/赠药；快照保留为 trimmed 证据，不展示 | 待晨审；见 docs/CLINICAL-DATA.md §4 |
+
+## 七、M9 回流（2026-11-20，错误来源均已实测）
+
+| # | 新坑 | 来源 | 规则/检查 |
+| --- | --- | --- | --- |
+| 1 | CloudBase 默认域名强制 attachment / 首访中间页；对象元数据改 inline 无效 | demo 发布实测：curl 200 但浏览器下载/中间页（`*.webapps.tcloudbase.com`、`*.tcloudbaseapp.com`） | 对外 demo 走 `tcb app deploy` + 首访中间页，或自定义域名 + 有效证书；发布前用无头浏览器断言 h1（starter docs/41-DEMO-PUBLISHING.md） |
+| 2 | 新增一级页六处不同步 → render map 漏键，逐路由探针假绿 | 「费用与报销」页 render map 漏 `expenses`，`check-probe-coverage` 与 h1 断言全绿 | `scripts/check-route-map.mjs .` 断言 NAV/ROUTES/VIEW_META/render map 同键 + probe 覆盖；逐路由探针补页面专属 selector 断言 |
+| 3 | 集合类测试写死精确总数，数据增补即连环红 | `test/handling` `>=40`、`test/psych-support` `>=13` 先后失效 | 集合断言用 `>= N` + 必须存在的关键项；精确计数仅用于防多/防漏 |
+| 4 | 结构化记录不要另建表/另存判定列 | 费用记录用 `entry.data_json`（migration 0004），匹配派生值仍读时算 | `schema/freeze-contract.md` 0004；私密费用不进汇总/导出/AI |
+| 5 | 临时验证用的自定义域名路由要清理 | `yyj.xiaoyibao.com.cn/cancer-policy-demo` 验证后已 `tcb routes delete --yes` | 演示发布后检查 `tcb routes list`，不留死路由 |

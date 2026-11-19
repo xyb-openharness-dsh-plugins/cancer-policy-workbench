@@ -41,6 +41,8 @@ M0–M5 完成并全绿；D2 独立体检发现 P0=1/P1=3，已在 D3 全部修�
 
 ## 6. 未验证与异常
 
+- M9 已完成：starter rc.60（L133–L135 + check-route-map + docs/41-DEMO-PUBLISHING），项目接入 check-route-map；详见 docs/MILESTONE-EVIDENCE.md「M9」与 docs/DEV-REQUIREMENTS-2026-11-19.md §七。
+
 - 2026-11-19 用户改范围：临床研究一级页已下线，改为「新特药/赠药」；历史快照 106 条留档 trimmed，不展示。
 
 - **Desktop 重启后加载**：未验证（`verify-desktop-load` 明示“本轮启动早于装机”）。

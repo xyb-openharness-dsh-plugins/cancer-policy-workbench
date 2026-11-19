@@ -67,3 +67,10 @@
 
 - starter commit `96198f2`：`templates/build-client.mjs` quoted id；`templates/check-placeholder-free.mjs` 家族白名单；LESSONS L130–L132；rc.59。
 - 验证：starter `npm run check` exit 0；`npm test` 67/67。
+
+## M9 经验收敛（2026-11-20 完成）
+
+- starter 回流 commit：`templates/check-route-map.mjs`（新检查器）、`docs/41-DEMO-PUBLISHING.md`、LESSONS L133–L135、VERSION 1.10.0-rc.60。
+- 项目回流：`scripts/check-route-map.mjs` 接入 check 链；DEV-REQUIREMENTS §七 5 条新坑（CloudBase demo attachment、六处同步、测试计数、data_json、路由清理）。
+- 验证：starter `npm run check` exit 0 / `npm test` 67/67；项目 `npm run check` exit 0（含 check-route-map）/ `npm test` 25/25 / audit 40/40。
+- 下一轮直接受益项：新增一级页先跑 `check-route-map`；对外 demo 发布按 docs/41 走，先用无头浏览器断言渲染。
