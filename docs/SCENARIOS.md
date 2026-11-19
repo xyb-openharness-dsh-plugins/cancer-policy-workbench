@@ -1,6 +1,6 @@
 # 场景清单与双向映射
 
-> 状态：设计假设 + 公开患者叙述整理；**0 访谈**。每条场景映射到页面、数据、验收；孤儿页 = 0（13 个一级页均被 P1–P9 覆盖）。
+> 状态：设计假设 + 公开患者叙述整理；**0 访谈**。每条场景映射到页面、数据、验收；孤儿页 = 0（14 个一级页均被 P1–P10 覆盖）。
 
 | ID | 场景（触发 → 产物） | 页面 | 数据 | 验收 |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@
 | S11 | 惠民保/医疗险二次理赔 → 材料与顺序 | commercial | commercial-huiminbao / medical-claim / critical-illness | 先医保结算；不重复报 |
 | S12 | 年度汇算 → 大病医疗扣除 | commercial? / search | tax-medical-deduction | 1.5 万/8 万；本人/配偶/子女 |
 | S13 | 治疗期工作保障 → 医疗期/病退 | search | employment-sick-leave / labor-capacity | 医疗期 3–24 月；病退条件 |
-| S14 | 标准治疗受限 → 找试验与费用边界 | clinical | trials snapshot | 四段；不是入组资格 |
+| S14 | 医生开了新特药/靶向药 → 查目录、双通道、赠药项目 | newdrugs | drugs + aidPrograms | 目录/项目带来源；不承诺能申请到 |
 | S15 | 已在办多项 → 台账/截止日/私密 | applications | application/entry | 状态 7 种；私密过滤 |
 | S16 | 换城市/回老家 → 医保关系转移 | insurance | insurance-transfer | 先参保后转移；年限累计 |
 | S17 | 家庭账户余额 → 家庭共济 | insurance | insurance-family | 绑定与支付范围 |
@@ -26,6 +26,6 @@
 
 ## 覆盖检查
 
-- 13 个一级页均至少被一条场景经过：home(S1)、match(S1/S3)、search(S12/S13)、insurance(S2/S3/S16/S17)、critical(S4)、disability(S5/S6)、funds(S7/S8/S9/S18)、drugs(S10)、commercial(S11)、clinical(S14)、applications(S15)、profile(S18)、settings(全局)。
+- 14 个一级页均至少被一条场景经过：home(S1)、match(S1/S3)、search(S12/S13)、regions(S19)、insurance(S2/S3/S16/S17)、critical(S4)、disability(S5/S6)、funds(S7/S8/S9/S18)、drugs(S10)、commercial(S11)、newdrugs(S14)、applications(S15)、profile(S18)、settings(全局)。
 - 暂缓/未实现：代记与授权（P0 未做）、跨省通办线上办理直连（只给入口）、政策变更订阅（未做）、多语言（未做）。
 - 空壳页：0；每个一级页有真实数据与空态。

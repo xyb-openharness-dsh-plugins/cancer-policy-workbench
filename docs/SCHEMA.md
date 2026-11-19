@@ -7,7 +7,7 @@
 | subjects | profile_key | — | name/tag/headline/meta/action_plan/is_demo/created_on | is_demo ∈ {0,1} | 用户新建或演示 | 不删；demo 不可覆盖 |
 | subject_fact | (profile_key,fact_key) | subjects.profile_key | fact_value/source_note/confirmed | UNIQUE；空值跳过 | 用户填写 | 修改覆盖，保留来源 |
 | program | program_key | — | target_type(policy/aid)/title/category/level/authority/funder/aid_kind/region_scope/cancer_scope/summary/why/eligibility_json/materials_json/steps_json/amount_text/deadline_text/source_*/tags/handling_json | target_type CHECK | 公开文件整理 | 可随政策更新重播 |
-| drug | drug_key | — | generic_name/brand_name/catalog/cancer_scope/indication/pay_note/source_url | — | 国家目录/说明书 | 年度更新 |
+| drug | drug_key | — | generic_name/brand_name/catalog/cancer_scope/indication/pay_note/pap_text/source_url | — | 国家目录/说明书/基金会 | 年度更新 |
 | insurance_rule | rule_key | — | region/category/title/summary/detail/source_url | — | 地方公开指南 | 随地方文件更新 |
 | application | id | subjects.profile_key | target_key/target_type/title/status/started_on/due_on/note/is_private | status 7 种；target_type CHECK | 用户台账 | 可更新状态；不物理删 |
 | entry | id | subjects.profile_key | kind/entry_date/title/text/source_note/is_private | kind 8 类 CHECK | 用户记录 | 可私密切换 |

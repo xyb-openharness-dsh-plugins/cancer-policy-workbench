@@ -35,7 +35,6 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
   insertSetting.run('categories', JSON.stringify(demo.categories))
   insertSetting.run('regionHubs', JSON.stringify(demo.regionHubs || []))
   insertSetting.run('regionCityProvince', JSON.stringify(demo.regionCityProvince || {}))
-  insertSetting.run('demo.trials', JSON.stringify(demo.trials))
 
   const insertProgram = db.prepare(`INSERT OR REPLACE INTO program (
     program_key, target_type, title, category, level, authority, funder, aid_kind,
@@ -60,11 +59,11 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
   for (const p of demo.aidPrograms || []) addProgram(p, 'aid', order++)
 
   const insertDrug = db.prepare(`INSERT OR REPLACE INTO drug (
-    drug_key, generic_name, brand_name, catalog, cancer_scope, indication, pay_note, source_url, sort_order
-  ) VALUES (?,?,?,?,?,?,?,?,?)`)
+    drug_key, generic_name, brand_name, catalog, cancer_scope, indication, pay_note, pap_text, source_url, sort_order
+  ) VALUES (?,?,?,?,?,?,?,?,?,?)`)
   ;(demo.drugs || []).forEach((d, i) => insertDrug.run(
     d.key, d.generic, d.brand || null, d.catalog || null, JSON.stringify(d.cancerScope || []),
-    d.indication || null, d.note || null, d.source || null, i,
+    d.indication || null, d.note || null, d.pap || null, d.source || null, i,
   ))
 
   const insertRule = db.prepare(`INSERT OR REPLACE INTO insurance_rule (

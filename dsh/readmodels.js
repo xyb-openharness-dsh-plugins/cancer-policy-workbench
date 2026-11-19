@@ -49,7 +49,7 @@ function readDrugs(db) {
   return db.prepare('SELECT * FROM drug ORDER BY sort_order, rowid').all().map((d) => ({
     key: d.drug_key, generic: d.generic_name, brand: d.brand_name || '',
     catalog: d.catalog || '', cancerScope: parse(d.cancer_scope, []),
-    indication: d.indication || '', note: d.pay_note || '', source: d.source_url || '',
+    indication: d.indication || '', note: d.pay_note || '', pap: d.pap_text || '', source: d.source_url || '',
   }))
 }
 
@@ -86,14 +86,13 @@ function readProfiles(db) {
   return { profiles, order }
 }
 
-export function readBootstrap(db, { trials = null, dataDir = '', currentProfile = null } = {}) {
+export function readBootstrap(db, { dataDir = '', currentProfile = null } = {}) {
   const { profiles, order } = readProfiles(db)
   const meta = readSetting(db, 'meta', {})
   const factDefs = readSetting(db, 'factDefs', [])
   const categories = readSetting(db, 'categories', [])
   const regionHubs = readSetting(db, 'regionHubs', [])
   const regionCityProvince = readSetting(db, 'regionCityProvince', {})
-  const trialData = trials || readSetting(db, 'demo.trials', { fictional: [], realSample: [], snapshotMeta: {} })
   return {
     version: 'db-v1',
     meta: { ...meta, version: meta.version || version, generatedAt: meta.generatedAt || build, displayVersion },
@@ -105,7 +104,6 @@ export function readBootstrap(db, { trials = null, dataDir = '', currentProfile 
     insuranceRules: readRules(db),
     regionHubs,
     regionCityProvince,
-    trials: trialData,
     profiles,
     order,
     currentProfile: currentProfile || order[0] || null,

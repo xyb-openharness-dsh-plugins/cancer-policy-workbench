@@ -41,7 +41,6 @@
     { key: 'drug', label: '医保目录与药品', short: '药品', tone: 'action', desc: '目录查询、国谈药、双通道、单行支付' },
     { key: 'commercial', label: '商保与惠民保', short: '商保', tone: 'soft', desc: '惠民保、医疗险二次理赔、重疾险' },
     { key: 'tax', label: '个税与就业', short: '税/就业', tone: 'soft', desc: '大病医疗扣除、医疗期、病退' },
-    { key: 'trial', label: '临床试验与权益', short: '试验', tone: 'soft', desc: '登记查询、受试者权益、补偿边界' },
   ]
 
   /* ---------------- 政府政策（国家口径 + 示例地区细则） ---------------- */
@@ -683,50 +682,6 @@
       source: { title: '人社部：劳动能力鉴定', url: 'https://www.mohrss.gov.cn/', kind: 'hub', verified: '2026-11-19', note: '' },
       tags: ['病退', '劳动能力', '养老'],
     },
-    {
-      key: 'trial-rights', title: '临床试验受试者权益与费用边界', category: 'trial', level: '国家',
-      authority: '国家药监局、国家卫健委', regionScope: ['全国'], cancerScope: ['全部'],
-      summary: '参加临床试验应签署知情同意书；试验用药和方案规定的检查通常由申办方承担，受试者可获得交通/采血等补偿。不能把试验药物包装成普通处方重复收费，也不能承诺疗效。',
-      why: '临床试验不是“免费治疗”，但能显著降低部分费用；先弄清哪些免费、哪些自费、能否随时退出。',
-      eligibility: [
-        { fact: 'cancerType', op: 'notIn', value: ['其他'], hard: false, label: '符合某项试验入组条件（需研究中心评估）' },
-      ],
-      materials: [
-        { name: '知情同意书', note: '务必逐页阅读并保留副本', required: true },
-        { name: '试验方案摘要/受试者手册', note: '了解访视与检查', required: false },
-      ],
-      steps: [
-        { title: '问清费用', detail: '哪些药物/检查免费，哪些按医保或自费；交通补偿标准。' },
-        { title: '签署知情同意', detail: '自愿、可随时退出，不影响常规治疗。' },
-        { title: '保留文件', detail: '知情同意书、受试者日记、补偿记录。' },
-      ],
-      amount: '试验相关费用由申办方承担的范围以知情同意书和方案为准。',
-      deadline: '按试验方案。',
-      source: { title: '国家药监局：药物临床试验质量管理规范', url: 'https://www.nmpa.gov.cn/', kind: 'hub', verified: '2026-11-19', note: '' },
-      tags: ['临床试验', '知情同意', '费用'],
-    },
-    {
-      key: 'trial-registry', title: '临床试验登记与招募查询', category: 'trial', level: '国家',
-      authority: '国家药监局药品审评中心、中国临床试验注册中心', regionScope: ['全国'], cancerScope: ['全部'],
-      summary: '在“药物临床试验登记与信息公示平台”和“中国临床试验注册中心”按疾病、药物、地区检索在研试验；登记信息不等于招募，是否入组由研究中心评估。',
-      why: '找到试验是获得新药和减免费用的一种路径，但登记平台不是“报名入口”。',
-      eligibility: [
-        { fact: 'cancerType', op: 'notIn', value: ['其他'], hard: false, label: '有明确诊断与病理' },
-      ],
-      materials: [
-        { name: '病理报告、基因检测报告', note: '多数试验需要', required: false },
-        { name: '既往治疗记录', note: '', required: false },
-      ],
-      steps: [
-        { title: '检索', detail: '按疾病名称/药物/登记号检索；记录登记号。' },
-        { title: '核对中心', detail: '看参研机构和主要研究者，联系相应科室。' },
-        { title: '问医生', detail: '带资料找主研医生评估，不自行报名。' },
-      ],
-      amount: '不以平台宣传为准；费用边界看知情同意书。',
-      deadline: '试验状态会变，检索结果需标注快照日期。',
-      source: { title: '药物临床试验登记与信息公示平台', url: 'https://www.chinadrugtrials.org.cn/', kind: 'registry', verified: '2026-11-19', note: '登记状态未核实。' },
-      tags: ['临床试验', '登记平台', '招募'],
-    },
   ]
 
   /* ---------------- 基金会与慈善援助 ---------------- */
@@ -1025,8 +980,8 @@
     { key: 'drug-nab-paclitaxel', generic: '白蛋白紫杉醇', brand: 'Abraxane 等', catalog: '医保乙类', cancerScope: ['胰腺癌', '乳腺癌', '肺癌'], indication: '转移性胰腺癌、乳腺癌、非小细胞肺癌等', note: '部分适应症有支付限制；核对病理与既往治疗线。', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-osimertinib', generic: '奥希替尼', brand: '泰瑞沙', catalog: '国谈药/乙类', cancerScope: ['肺癌'], indication: 'EGFR 突变阳性非小细胞肺癌', note: '需基因检测；双通道可及；适应症限制以目录为准。', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-alectinib', generic: '阿来替尼', brand: '安圣莎', catalog: '国谈药/乙类', cancerScope: ['肺癌'], indication: 'ALK 阳性非小细胞肺癌', note: '需 ALK 检测；一线/后线适应症按目录。', source: 'https://www.nhsa.gov.cn/' },
-    { key: 'drug-pembrolizumab', generic: '帕博利珠单抗', brand: '可瑞达', catalog: '国谈药/乙类', cancerScope: ['肺癌', '黑色素瘤', '食管癌', '结直肠癌'], indication: '多种实体瘤（按获批适应症）', note: '适应症限制严格；部分需 PD-L1 检测。', source: 'https://www.nhsa.gov.cn/' },
-    { key: 'drug-nivolumab', generic: '纳武利尤单抗', brand: '欧狄沃', catalog: '国谈药/乙类', cancerScope: ['肺癌', '胃癌', '食管癌', '头颈部肿瘤'], indication: '多种实体瘤（按获批适应症）', note: '有患者援助项目，医保与赠药不可重复。', source: 'https://www.nhsa.gov.cn/' },
+    { key: 'drug-pembrolizumab', generic: '帕博利珠单抗', brand: '可瑞达', catalog: '国谈药/乙类', cancerScope: ['肺癌', '黑色素瘤', '食管癌', '结直肠癌'], indication: '多种实体瘤（按获批适应症）', note: '适应症限制严格；部分需 PD-L1 检测。', pap: '帕博利珠单抗患者援助项目（以项目官网当前公告为准）', source: 'https://www.nhsa.gov.cn/' },
+    { key: 'drug-nivolumab', generic: '纳武利尤单抗', brand: '欧狄沃', catalog: '国谈药/乙类', cancerScope: ['肺癌', '胃癌', '食管癌', '头颈部肿瘤'], indication: '多种实体瘤（按获批适应症）', note: '有患者援助项目，医保与赠药不可重复。', pap: '欧狄沃患者援助项目（中国癌症基金会）', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-trastuzumab', generic: '曲妥珠单抗', brand: '赫赛汀', catalog: '医保乙类', cancerScope: ['乳腺癌', '胃癌'], indication: 'HER2 阳性乳腺癌/胃癌', note: '需 HER2 检测；皮下/静脉剂型支付标准不同。', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-pertuzumab', generic: '帕妥珠单抗', brand: '帕捷特', catalog: '国谈药/乙类', cancerScope: ['乳腺癌'], indication: 'HER2 阳性乳腺癌', note: '与曲妥珠单抗联用；按目录限制。', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-capecitabine', generic: '卡培他滨', brand: '希罗达等', catalog: '医保甲类/乙类', cancerScope: ['结直肠癌', '乳腺癌', '胃癌'], indication: '结直肠癌、乳腺癌、胃癌等', note: '口服药；门诊开药可按门慢特/门诊统筹。', source: 'https://www.nhsa.gov.cn/' },
@@ -1040,7 +995,7 @@
     { key: 'drug-etoposide', generic: '依托泊苷', brand: 'VP-16 等', catalog: '医保甲类', cancerScope: ['肺癌', '淋巴瘤', '儿童肿瘤'], indication: '小细胞肺癌、淋巴瘤、生殖细胞肿瘤等', note: '基础化疗药；价格低但需注意供应。', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-cisplatin', generic: '顺铂', brand: '多种', catalog: '医保甲类', cancerScope: ['肺癌', '胃癌', '食管癌', '儿童肿瘤'], indication: '多种实体瘤', note: '基础化疗药；住院/日间化疗。', source: 'https://www.nhsa.gov.cn/' },
     { key: 'drug-temozolomide', generic: '替莫唑胺', brand: '泰道等', catalog: '医保乙类', cancerScope: ['脑肿瘤', '胶质瘤'], indication: '胶质母细胞瘤、间变性星形细胞瘤', note: '口服；按适应症。', source: 'https://www.nhsa.gov.cn/' },
-    { key: 'drug-anlotinib', generic: '安罗替尼', brand: '福可维', catalog: '国谈药/乙类', cancerScope: ['肺癌', '软组织肉瘤', '甲状腺癌'], indication: '非小细胞肺癌、软组织肉瘤、甲状腺癌等', note: '有患者援助项目；医保与赠药不可重复。', source: 'https://www.nhsa.gov.cn/' },
+    { key: 'drug-anlotinib', generic: '安罗替尼', brand: '福可维', catalog: '国谈药/乙类', cancerScope: ['肺癌', '软组织肉瘤', '甲状腺癌'], indication: '非小细胞肺癌、软组织肉瘤、甲状腺癌等', note: '有患者援助项目；医保与赠药不可重复。', pap: '安罗替尼患者援助项目（中国癌症基金会）', source: 'https://www.nhsa.gov.cn/' },
   ]
 
   /* ---------------- 地区细则示例（只列公开口径，便于展示地区差异） ---------------- */
@@ -1111,24 +1066,7 @@
       { id: 'e-b-10', kind: 'expense', date: '2023-09-05', title: '首次住院费用', text: '总费用 9.6 万，医保+大病保险后自付 2.7 万。', private: false, source: '结算单' },
     ],
     savedPolicies: ['yidi-longterm', 'settlement-outpatient-slow', 'aid-cfchina-pap', 'disability-nursing', 'commercial-huiminbao'],
-    savedTrials: ['trial-real-1'],
   }
-
-  /* 临床试验演示数据：2 条明示虚构 + 4 条真实快照抽样（快照由 M4 采集，此处只是原型展示用抽样） */
-  const TRIALS = {
-    snapshotMeta: { snapshotDate: '2026-11-19', total: 106, relevant: 61, channels: [ { id: 'xyb_chinadrugtrials_archive', state: 'SUCCESS', count: 100 }, { id: 'chinadrugtrials', state: 'DENIED', count: 6 }, { id: 'chictr_online', state: 'NEEDS_SETUP', count: 0 }, { id: 'ictrp', state: 'FAILED', count: 0 }, { id: 'ctv', state: 'NO_RESULTS', count: 0 } ], note: '快照 106 条 · 相关 61 条 · 登记状态未核实；FAILED/NEEDS_SETUP 不算查过。' },
-    fictional: [
-      { recordId: 'demo:fictional-1', fictional: true, title: '【虚构示例】一项针对晚期胰腺癌的联合治疗研究', studyType: '干预性研究', sponsor: '示例研究中心', registryNumbers: [{ registry: 'DEMO', value: 'DEMO-0001', primary: true }], sourceUrl: '', statusNote: '虚构示例，不可用于报名', snapshotDate: '2026-11-19', cancerScope: ['胰腺癌'], ageMin: 18, ageMax: 75 },
-      { recordId: 'demo:fictional-2', fictional: true, title: '【虚构示例】儿童实体瘤支持治疗观察研究', studyType: '观察性研究', sponsor: '示例儿童医院', registryNumbers: [{ registry: 'DEMO', value: 'DEMO-0002', primary: true }], sourceUrl: '', statusNote: '虚构示例，不可用于报名', snapshotDate: '2026-11-19', cancerScope: ['儿童肿瘤'], ageMin: 0, ageMax: 18 },
-    ],
-    realSample: [
-      { recordId: 'xyb_chinadrugtrials_archive:CTR20212175', title: '评价伊立替康脂质体注射液联合5-氟尿嘧啶和亚叶酸钙及奥沙利铂与吉西他滨联合白蛋白结合型紫杉醇在晚期胰腺癌患者有效性和安全性差异的Ⅱ期临床试验', studyType: '化学药物', sponsor: '', registryNumbers: [{ registry: 'CTR', value: 'CTR20212175', primary: true }], sourceUrl: 'https://www.chinadrugtrials.org.cn/clinicaltrials.searchlistdetail.dhtml', statusNote: '登记状态，未核实', snapshotDate: '2026-11-19', cancerScope: ['胰腺癌'] },
-      { recordId: 'xyb_chinadrugtrials_archive:CTR20220594', title: '评价LF0376片单药治疗结直肠癌、胰腺癌、肝癌等晚期实体瘤和淋巴瘤患者安全性、有效性及药代动力学特征的开放、多中心、Ia期临床研究', studyType: '化学药物', sponsor: '', registryNumbers: [{ registry: 'CTR', value: 'CTR20220594', primary: true }], sourceUrl: 'https://www.chinadrugtrials.org.cn/clinicaltrials.searchlistdetail.dhtml', statusNote: '登记状态，未核实', snapshotDate: '2026-11-19', cancerScope: ['胰腺癌', '结直肠癌'] },
-      { recordId: 'chinadrugtrials:CTR20190136', title: '硝呋莫司治疗儿童复发或难治性神经母细胞瘤I期临床试验', studyType: null, sponsor: '', registryNumbers: [{ registry: 'CTR', value: 'CTR20190136', primary: true }], sourceUrl: 'https://www.chinadrugtrials.org.cn/clinicaltrials.searchlistdetail.dhtml', statusNote: '登记状态，未核实', snapshotDate: '2026-11-19', cancerScope: ['神经母细胞瘤'] },
-      { recordId: 'chinadrugtrials:CTR20220833', title: '达妥昔单抗β用于高危神经母细胞瘤的有效性和安全性', studyType: null, sponsor: '', registryNumbers: [{ registry: 'CTR', value: 'CTR20220833', primary: true }], sourceUrl: 'https://www.chinadrugtrials.org.cn/clinicaltrials.searchlistdetail.dhtml', statusNote: '登记状态，未核实', snapshotDate: '2026-11-19', cancerScope: ['神经母细胞瘤'] },
-    ],
-  }
-
 
   /* ---------------- 地区政策入口（按国家/城市分类，点击打开官方入口） ----------------
    * 定位：这是“办事入口目录”，不是“匹配轴”。匹配仍按档案里的参保地；
@@ -1147,9 +1085,8 @@
         { category: '残联', title: '中国残疾人联合会', url: 'https://www.cdpf.org.cn/', note: '残疾人证、两项补贴、辅具、康复', verified: '2026-11-19', status: '200' },
         { category: '税务', title: '国家税务总局', url: 'https://www.chinatax.gov.cn/', note: '大病医疗专项附加扣除、年度汇算', verified: '2026-11-19', status: '200' },
         { category: '药品', title: '国家药品监督管理局', url: 'https://www.nmpa.gov.cn/', note: '药品审批、临床试验法规', verified: '2026-11-19', status: '412（反爬，浏览器可试）' },
-        { category: '试验', title: '药物临床试验登记与信息公示平台', url: 'https://www.chinadrugtrials.org.cn/', note: '按癌种/药物/登记号检索在研试验', verified: '2026-11-19', status: '200' },
       ],
-      keywords: ['异地就医备案', '门诊慢特病', '大病保险', '医疗救助', '残疾人两项补贴', '个税大病医疗', '医保目录', '双通道', '临床试验'],
+      keywords: ['异地就医备案', '门诊慢特病', '大病保险', '医疗救助', '残疾人两项补贴', '个税大病医疗', '医保目录', '双通道'],
       ruleKeys: [],
     },
     {
@@ -1347,17 +1284,6 @@
         { label: '办税服务厅', path: '主管税务机关', note: '如需更正申报或人工咨询' },
       ],
     },
-    trial: {
-      target: '研究中心 / 主研医生',
-      mode: '线下（登记平台仅查询）',
-      community: false,
-      online: [
-        { label: '药物临床试验登记与信息公示平台', path: '按癌种/药物/登记号查询' },
-      ],
-      offline: [
-        { label: '参研医院科室', path: '主研医生/研究护士', note: '病理报告、既往治疗记录、基因检测（如有）' },
-      ],
-    },
   }
 
   const HANDLING_OVERRIDES = {
@@ -1386,8 +1312,6 @@
     'tax-medical-deduction': { target: '个人所得税 APP', mode: '线上', community: false, offline: [] },
     'employment-sick-leave': { target: '单位人事 / 劳动监察', mode: '线下', community: false, online: [] },
     'employment-labor-capacity': { target: '人社劳动能力鉴定委员会', mode: '线下', community: false, online: [] },
-    'trial-rights': { target: '研究中心 / 主研医生', mode: '线下', community: false, online: [] },
-    'trial-registry': { target: '线上查询 / 研究中心', mode: '线上查询 + 线下评估', community: false, online: [{ label: '药物临床试验登记与信息公示平台', path: '按癌种/药物/登记号检索' }] },
     'aid-cfchina-pap': { target: '中国癌症基金会项目办 / 医院医务社工', mode: '线上申请 + 医院材料', online: [{ label: '中国癌症基金会官网/公众号', path: '慈善援助 → 对应项目 → 患者申请' }], offline: [{ label: '医院医务社工/慈善窗口', path: '就诊医院', note: '病理、治疗记录、经济证明、自费发票、医生评估表' }] },
     'aid-ccf-drug': { target: '中华慈善总会项目办 / 医院医务社工', mode: '线上+医院', online: [{ label: '中华慈善总会官网', path: '药品援助项目 → 项目公告' }] },
     'aid-crcf-leukemia': { target: '户籍地县级红十字会 / “红救助”小程序', mode: '线上+线下', community: false, online: [{ label: '“红救助”小程序', path: '患儿信息 → 白血病资助申请' }], offline: [{ label: '户籍地县级及以上红十字会', path: '户籍地红会', note: '申请表、户口簿、诊断证明、病案首页、骨髓报告、发票' }] },
@@ -1426,7 +1350,6 @@
     insuranceRules: INSURANCE_RULES,
     regionHubs: REGION_HUBS,
     regionCityProvince: REGION_CITY_PROVINCE,
-    trials: TRIALS,
     profiles: { 'demo-a': PROFILE_A, 'demo-b': PROFILE_B },
     order: ['demo-a', 'demo-b'],
   }

@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | M0 | 私有仓 `cancer-policy-workbench`；init；`config.root: dshHomePath('cancer-policy')`；文档九件 | `npm run check` exit 0；`cordis.patch.yml` |
 | M1 | SPEC/DIFF-MATRIX/PATIENT-FLOW/SCENARIOS/USER-RESEARCH/INTERACTION-DESIGN/CLINICAL-DATA/DEV-REQUIREMENTS | `docs/`；0 访谈/0 临床审核如实记录 |
-| M2 | `prototypes/v0.2` 七件；14 一级页（含地区政策入口）；双档案；政策概要四段；整页视图 | 探针 34/34；primer 10/10 |
+| M2 | `prototypes/v0.2` 七件；14 一级页（含地区政策入口；临床研究已改为新特药/赠药）；双档案；政策概要四段；整页视图 | 探针 34/34；primer 10/10 |
 | M3 | `schema/0001_initial.sql` + freeze-contract | `check-schema-words` 通过；sha256 一致 |
-| M4 | unified-trial-mcp 快照 106 条 / 相关 61 条 | `check-trial-snapshot` 106/106 |
+| M4 | unified-trial-mcp 快照 106 条 / 相关 61 条（2026-11-19 用户要求临床线下线，快照留档 trimmed） | `check-trial-snapshot` 106/106；`check-trial-chain` trimmed 通过 |
 | M5 | dsh/server/workbench/readmodels/demo/services；src/client.js→lib/client.js；public 定点移植；13 单测 | `npm run check`（含五件门禁）、`npm test` 19/19、`audit` 40/40 |
 | M6 | tgz 182KB；装入 profile web；bundle 登记 | `check-profile` ✓；`verify-desktop-load` 等待重启 |
 | M7/M8 | release/BACKLOG 草稿 | `docs/release-draft/`，未执行 |

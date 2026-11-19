@@ -91,5 +91,12 @@
     "cancer-policy_trials_2026.sqlite": {
       "sha256": "8f56ff73063f381564626425fe4088a4c812a596be75cd49a6f9a46858328bbc"
     }
-  }
+  },
+  "trimmed": true,
+  "snapshot": {
+    "records": 106,
+    "date": "2026-11-19",
+    "relevant": 61
+  },
+  "trimReason": "用户 2026-11-19 要求下线「临床研究」，改为「新特药/赠药」。历史快照保留为证据，不在本台展示；无检索入口、无 trialMatch 后端。"
 }

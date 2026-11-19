@@ -108,14 +108,6 @@ export function createHandler({ apiBase = '', publicDir, services }) {
       return sendJson(res, 405, { error: 'Method not allowed' })
     }
 
-    if (pathname === apiPrefix + '/trials' && req.method === 'GET') {
-      try {
-        return sendJson(res, 200, services.trialMatch(url.searchParams.get('keyword') || ''))
-      } catch (error) {
-        return sendJson(res, 500, { error: 'trials failed', detail: String(error.message || error) })
-      }
-    }
-
     if (pathname === apiPrefix + '/subjects' && req.method === 'POST') {
       try {
         const body = await readBody(req)

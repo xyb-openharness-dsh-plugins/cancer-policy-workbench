@@ -23,3 +23,9 @@
 - sha256：`efbc8e068b6a2d3324a64d8bcd00b51546a5c4ad29b8e93e6f5348172fb2c4b9`
 - 冻结日期：2026-11-19
 - 变更：`program` 新增 `handling_json TEXT`（办理对象/线上线下入口的 UI 元数据，不参与匹配判定）。
+
+## 0003_drug_pap.sql
+
+- sha256：`0950004ecb85fa8c28e5a226ee191af381b87c89caf8d82e2802c5c6c926ea7e`
+- 冻结日期：2026-11-19
+- 变更：`drug` 新增 `pap_text TEXT`（赠药/援助项目说明，不参与匹配判定）。

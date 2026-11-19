@@ -8,7 +8,7 @@
 | # | 约束 | 实现 | 验证 |
 | --- | --- | --- | --- |
 | 1 | 配置目录是真入口 | 顶栏「配置目录」→ `uiWorkspace.pickDirectory()`；客户端 `isForbiddenDir` + 服务端 `validateDataDir` 双重拒绝主目录/桌面/下载根/tmp/源码目录；切换写 `data-root.json`，重开仍在 | `node scripts/check-data-dir.mjs .`（通过）；`src/client.js:pickDataDir`；`dsh/workbench.js:validateDataDir` |
-| 2 | 临床研究四段完整 | 建档/检索/匹配/收藏四子页；匹配有分母、待确认按 0、四档、证据链；收藏 saved_trial | `node scripts/check-trial-chain.mjs .`（通过）；`prototypes/v0.2/app.js:renderClinical` |
+| 2 | 临床研究四段（2026-11-19 已按用户要求下线） | 临床页/检索/匹配/收藏与 `trialMatch` 后端已移除；历史快照 106 条留档，manifest `trimmed:true` | `node scripts/check-trial-chain.mjs .`（trimmed 分支通过）；`docs/CLINICAL-DATA.md` §4 |
 | 3 | 新建患者落 sqlite | 顶栏/档案页「新建我的档案」→ `POST /api/subjects` → `INSERT INTO subjects(..., is_demo=0)`；8 类记录走 API；刷新仍在 | `node scripts/check-patient-create.mjs .`（通过）；`test/write-api.test.mjs` |
 
 ## 二、默认值与回退
@@ -23,7 +23,7 @@
 | 服务对象 | 肿瘤患者本人 + 家属照护者 | BRIEF 配置 | 改 `docs/SPEC.md` 用户段 |
 | 病程覆盖 | 跨癌种，示例聚焦胰腺癌/肺癌/乳腺癌/儿童肿瘤/罕见肿瘤 | 政策差异按癌种/地区表达 | 增加 `cancerScope` 条目与地区细则 |
 | 数据形态 | 本机 sqlite；无云、无 MinerU | 政策条目无需解析病历 | 后续可加文档导入，但不进本期 |
-| 临床研究 | 保留四段，实采快照 | 患者会问试验与费用边界 | 若快照通道全 FAILED，按 manifest 证据裁剪 |
+| 临床研究 | 2026-11-19 用户要求下线，改为新特药/赠药 | 用户明确改范围；历史快照 106 条留档 | 恢复时按 35 号四段重建；当前 manifest `trimmed:true` |
 | AI | 只接原生会话，草稿不自动发送 | 家族九条契约 | 无宿主时显示演示面板 |
 | 布局 | customFrame，业务左/会话右 35%（25–45%） | 家族基线 | `lib/layout.js` 单点修改 |
 | 数据目录初始 | `dshHomePath('cancer-policy')` | `cordis.patch.yml` | 顶栏配置目录切换 |
@@ -57,4 +57,4 @@
 | --- | --- | --- |
 | `check-placeholder-free.mjs` 增加家族注入面白名单（`__API_BASE__` 等 6 个） | starter 下发的脚本把设计注入令牌当漏替换，与 `check-public-tokens` 自相矛盾（LESSONS L839 已记录但模板未落地）；白名单外 `__NAME__` 仍报红，`--self-test` 仍红 | 待晨审；已回流 starter |
 | 政策条目金额/比例多为“示例地区” | 全国不统一，无法给单一数值；写死会误导 | 待晨审；后续按用户参保地补 |
-| 临床研究快照为跨癌种抽样（非全库） | 政策工作台不做单病种全库；用于四段链路与费用边界说明 | 待晨审；快照日期与条数在设置页可见 |
+| 临床线下线、快照留档 | 用户要求改为新特药/赠药；快照保留为 trimmed 证据，不展示 | 待晨审；见 docs/CLINICAL-DATA.md §4 |

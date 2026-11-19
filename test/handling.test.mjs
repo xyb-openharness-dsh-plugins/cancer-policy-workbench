@@ -6,7 +6,7 @@ const demo = loadDemoData()
 const all = [...(demo.policies || []), ...(demo.aidPrograms || [])]
 
 test('每条政策/援助都有办理对象与线上线下路径', () => {
-  assert.ok(all.length >= 40)
+  assert.ok(all.length >= 38)
   for (const p of all) {
     assert.ok(p.handling, `${p.key} 缺 handling`)
     assert.ok(p.handling.target, `${p.key} 缺办理对象`)

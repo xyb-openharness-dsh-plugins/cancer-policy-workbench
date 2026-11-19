@@ -13,7 +13,7 @@ import { createRequire } from 'node:module'
 const args = process.argv.slice(2)
 const urlArg = args.indexOf('--url') >= 0 ? args[args.indexOf('--url') + 1] : ''
 const URL = urlArg || 'http://127.0.0.1:8765/index.html'
-const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'drugs', 'commercial', 'clinical', 'applications', 'profile', 'settings']
+const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings']
 
 function loadPuppeteer() {
   const candidates = [

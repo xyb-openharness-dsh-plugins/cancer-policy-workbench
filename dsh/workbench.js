@@ -103,7 +103,7 @@ export class Workbench {
 
   bootstrap() {
     this.open()
-    return readBootstrap(this.db, { trials: this.readTrials(), dataDir: this.root })
+    return readBootstrap(this.db, { dataDir: this.root })
   }
 
   status() {
@@ -113,7 +113,7 @@ export class Workbench {
       dbFile: DB_FILE,
       root: this.root,
       configuredRoot: this.configuredRoot,
-      capabilities: ['bootstrap', 'profile', 'health', 'write', 'trials'],
+      capabilities: ['bootstrap', 'profile', 'health', 'write', 'data-dir'],
       stats: this.stats,
       seeded: this.seeded ?? null,
       migrations: this.migrations ?? null,
@@ -211,7 +211,7 @@ export class Workbench {
 
   setSaved(profileKey, kind, key, saved) {
     this.open()
-    if (!['policy', 'trial'].includes(kind)) throw new Error('不支持的收藏类型：' + kind)
+    if (kind !== 'policy') throw new Error('不支持的收藏类型：' + kind)
     const exists = this.db.prepare('SELECT 1 FROM subjects WHERE profile_key = ?').get(profileKey)
     if (!exists) throw new Error('档案不存在')
     if (saved) {
@@ -239,75 +239,6 @@ export class Workbench {
     return { dir: this.root, previous: oldRoot }
   }
 
-  /** 临床试验快照。双形态：包内 research/ → 包外开发布局。 */
-  #snapshotPaths() {
-    return [
-      join(HERE, '..', 'research', 'cancer-policy'),
-      join(PACKAGE_ROOT, 'research', 'cancer-policy'),
-    ]
-  }
-
-  readTrials() {
-    const demo = (() => { try { return loadDemoData().trials } catch { return { fictional: [], realSample: [], snapshotMeta: {} } } })()
-    for (const dir of this.#snapshotPaths()) {
-      const dbPath = join(dir, 'cancer-policy_trials_2026.sqlite')
-      const manifestPath = join(dir, 'manifest.json')
-      if (!existsSync(dbPath)) continue
-      try {
-        const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
-        const rdb = new DatabaseSync(dbPath, { readOnly: true })
-        const rows = rdb.prepare('SELECT * FROM trials ORDER BY rowid LIMIT 200').all()
-        rdb.close()
-        const realSample = rows.map((r) => ({
-          recordId: r.record_id, title: r.title, studyType: r.study_type,
-          sponsor: r.sponsors ? safeJson(r.sponsors)[0] || '' : '',
-          registryNumbers: safeJson(r.registry_numbers),
-          sourceUrl: r.source_url, statusNote: r.status_note || '登记状态，未核实',
-          snapshotDate: r.snapshot_date || manifest.snapshotDate || '',
-          cancerScope: safeJson(r.cancer_scope),
-          fictional: false,
-        }))
-        return {
-          fictional: demo.fictional || [],
-          realSample,
-          snapshotMeta: {
-            snapshotDate: manifest.snapshotDate || realSample[0]?.snapshotDate || '',
-            total: manifest.recordCount ?? rows.length,
-            relevant: manifest.relevant ?? null,
-            channels: manifest.channels || manifest.sourceStatusRows || [],
-            note: `快照 ${manifest.recordCount ?? rows.length} 条 · 相关 ${manifest.relevant ?? '未计算'} 条 · 登记状态未核实`,
-          },
-        }
-      } catch (error) {
-        return { fictional: demo.fictional || [], realSample: [], snapshotMeta: { ...(demo.snapshotMeta || {}), note: '快照读取失败：' + error.message } }
-      }
-    }
-    return { ...demo, snapshotMeta: demo.snapshotMeta || {} }
-  }
-
-  trialMatch(keyword) {
-    const kw = String(keyword || '').trim()
-    for (const dir of this.#snapshotPaths()) {
-      const dbPath = join(dir, 'cancer-policy_trials_2026.sqlite')
-      if (!existsSync(dbPath)) continue
-      const rdb = new DatabaseSync(dbPath, { readOnly: true })
-      const total = rdb.prepare('SELECT COUNT(*) c FROM trials').get().c
-      const rows = kw
-        ? rdb.prepare('SELECT * FROM trials WHERE title LIKE ? ORDER BY rowid LIMIT 50').all('%' + kw + '%')
-        : rdb.prepare('SELECT * FROM trials ORDER BY rowid LIMIT 50').all()
-      rdb.close()
-      return {
-        available: true, total, snapshotDate: rows[0]?.snapshot_date || null,
-        honestyNote: '登记状态未核实；登记不等于有效、安全或可入组；快照会过期。',
-        records: rows.map((r) => ({
-          recordId: r.record_id, title: r.title, studyType: r.study_type,
-          sponsors: safeJson(r.sponsors), registryNumbers: safeJson(r.registry_numbers),
-          sourceUrl: r.source_url, statusNote: r.status_note, snapshotDate: r.snapshot_date,
-        })),
-      }
-    }
-    return { available: false, reason: 'research/cancer-policy 快照不可用（M4 未采集或未随包发出）', records: [] }
-  }
 }
 
 function safeJson(text) {

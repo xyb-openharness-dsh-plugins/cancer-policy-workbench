@@ -6,7 +6,7 @@ export function createServices(workbench) {
     version,
     displayVersion,
     buildDate: build,
-    capabilities: ['bootstrap', 'profile', 'health', 'write', 'trials', 'data-dir'],
+    capabilities: ['bootstrap', 'profile', 'health', 'write', 'data-dir'],
     bootstrap: () => workbench.bootstrap(),
     dataDir: () => workbench.dataDir,
     switchDataDir: (dir) => workbench.switchRoot(dir),
@@ -17,6 +17,5 @@ export function createServices(workbench) {
     updateApplication: (id, patch) => workbench.updateApplication(id, patch),
     setPrivacy: (key, kind, id, priv) => workbench.setPrivacy(key, kind, id, priv),
     setSaved: (key, kind, savedKey, saved) => workbench.setSaved(key, kind, savedKey, saved),
-    trialMatch: (keyword) => workbench.trialMatch(keyword),
   }
 }
