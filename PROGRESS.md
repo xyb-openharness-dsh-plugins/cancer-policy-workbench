@@ -15,7 +15,7 @@
 | M2 | `prototypes/v0.2` 七件；13 一级页；双档案；政策概要四段；整页视图 | 探针 34/34；primer 10/10 |
 | M3 | `schema/0001_initial.sql` + freeze-contract | `check-schema-words` 通过；sha256 一致 |
 | M4 | unified-trial-mcp 快照 106 条 / 相关 61 条 | `check-trial-snapshot` 106/106 |
-| M5 | dsh/server/workbench/readmodels/demo/services；src/client.js→lib/client.js；public 定点移植；13 单测 | `npm run check`、`npm test` 13/13、`audit` 40/40 |
+| M5 | dsh/server/workbench/readmodels/demo/services；src/client.js→lib/client.js；public 定点移植；13 单测 | `npm run check`（含五件门禁）、`npm test` 13/13、`audit` 40/40 |
 | M6 | tgz 182KB；装入 profile web；bundle 登记 | `check-profile` ✓；`verify-desktop-load` 等待重启 |
 | M7/M8 | release/BACKLOG 草稿 | `docs/release-draft/`，未执行 |
 | M9 | starter L130–L132 + 两个模板修复 + rc.59 | starter `npm run check` exit 0；`npm test` 67/67 |
