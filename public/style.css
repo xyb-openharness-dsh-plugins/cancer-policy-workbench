@@ -369,3 +369,5 @@ html.pv-lock, html.pv-lock body { overflow: hidden; }
 .entry-list li b { color: var(--ink); font-size: 13.5px; }
 .entry-list li small { color: var(--muted); font-size: 11.5px; }
 .entry-list li .btn { align-self: flex-start; margin-top: 4px; }
+.handling-path { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); margin: 0 0 2px; }
+.handling-path span { min-width: 0; }

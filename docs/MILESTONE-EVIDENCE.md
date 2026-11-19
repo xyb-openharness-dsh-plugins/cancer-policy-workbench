@@ -50,7 +50,7 @@
 
 ## M6 装机
 
-- 命令：`npm pack`（182.2kB，36 files；sha256 016aa695…）；`pnpm add -w <tgz>`；profile `dsh.profile.bundles` 追加本包。
+- 命令：`npm pack`（182.2kB，36 files；sha256 5c017a90…）；`pnpm add -w <tgz>`；profile `dsh.profile.bundles` 追加本包。
 - 验证：
   - `check-install.mjs` 判定目标 `/Users/.../dsh-desktop/harness/profiles/web`。
   - `check-profile.mjs`：`✓ @xyb-community/cancer-policy-workbench 0.2.0 1/3 public/ ✓ ✓`。

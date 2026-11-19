@@ -260,11 +260,14 @@
   function handlingBadges(target) {
     const h = handlingOf(target)
     const shanghai = currentProfile()?.facts?.region === '上海' && h.community
+    const online = (h.online || []).map((x) => x.label).filter(Boolean).slice(0, 2).join(' / ') || '本项以线下为主'
+    const offline = (h.offline || []).map((x) => x.label).filter(Boolean).slice(0, 2).join(' / ') || '本项以线上/电话为主'
     return `<div class="handling-row">
       <span class="pill soft">办理：${esc(h.target)}</span>
       <span class="pill soft">${esc(h.mode)}</span>
       ${shanghai ? '<span class="pill ok">上海可社区办</span>' : ''}
-    </div>`
+    </div>
+    <div class="handling-path"><span>线上：${esc(online)}</span><span>线下：${esc(offline)}</span></div>`
   }
 
   function onlineEntryUrl(item) {
