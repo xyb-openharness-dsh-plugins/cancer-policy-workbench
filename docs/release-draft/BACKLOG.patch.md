@@ -1,4 +1,4 @@
-# M8 BACKLOG 回填草稿（未授权，不执行 PR）
+# M8 BACKLOG 回填记录（2026-11-20 已执行：PR #88 已合并）
 
 > 政策工作台是**跨癌种工具**，不在现有病种池表。建议在 `.github/BACKLOG.md` 的「已在推进、但缺人的」表新增一行；没有维护者确认前不改表。
 > 本文件只是 patch 草稿；禁止直接推送或开 PR。
@@ -16,6 +16,10 @@
 ```
 🔵 v0.2.0（2026-11-19）
 ```
+
+## 结果
+
+- PR：https://github.com/xyb-openharness-dsh-plugins/.github/pull/88（已 squash 合并，mergeCommit c0ab6982）
 
 ## 提交前
 

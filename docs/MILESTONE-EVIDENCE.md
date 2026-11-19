@@ -58,10 +58,11 @@
   - `verify-desktop-load`：本轮启动早于装机 → 需用户重开；`dshHomePath` 数据目录未生成。
 - 未验证：重启后页面加载、AI 面板、配置目录、新建档案三条实机点击。
 
-## M7/M8
+## M7/M8（2026-11-20 执行）
 
-- 交付：`docs/release-draft/M7-RELEASE-DRAFT.md`、`BACKLOG.patch.md`。
-- 未执行：tag、Release、PR、市场投稿（无授权）。
+- M7：tag `v0.2.1` + Release https://github.com/xyb-openharness-dsh-plugins/cancer-policy-workbench/releases/tag/v0.2.1（附 tgz，sha256 426cdac3…）；push main 前 `npm run release:check` exit 0。
+- M8：BACKLOG 回填 PR https://github.com/xyb-openharness-dsh-plugins/.github/pull/88（新增跨癌种政策工具一行），已 squash 合并（mergeCommit c0ab6982）。
+- 市场投稿：未做（无授权）。
 
 ## M9 回流
 

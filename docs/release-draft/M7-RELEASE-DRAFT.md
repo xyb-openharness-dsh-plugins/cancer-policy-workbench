@@ -1,4 +1,4 @@
-# M7 发布草稿（未授权，不执行）
+# M7 发布记录（2026-11-20 已执行；本文件保留为发布清单）
 
 > 冻结项：tag、GitHub Release、市场投稿。以下只是草稿；没有明确授权前不创建 tag、不发 Release、不推送。
 
@@ -41,7 +41,7 @@
 
 ## 发布前检查（需人工）
 
-- [ ] `npm run release:check` 全绿（当前 check/audit 绿、test 13/13）。
-- [ ] 用户明确授权创建 tag 与 Release。
+- [x] `npm run release:check` 全绿（check/audit 绿、test 25/25）。
+- [x] tag v0.2.1 与 Release 已创建：https://github.com/xyb-openharness-dsh-plugins/cancer-policy-workbench/releases/tag/v0.2.1
 - [ ] 用实机截图替换 README 开发版截图，并标注“DSH Desktop 实机”。
 - [ ] 在真机点一次 AI 对话 / 配置目录 / 新建我的档案。
