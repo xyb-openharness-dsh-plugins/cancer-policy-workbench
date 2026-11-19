@@ -12,7 +12,7 @@
 | S6 | 长期卧床 → 长护险/护理补贴 | disability | longterm-care | 试点限定；失能 6 个月 |
 | S7 | 靶向药贵 → 赠药/慈善 | funds | aid-cfchina-pap / aid-ccf-drug | 经济标准；医保与赠药不重复 |
 | S8 | 儿童白血病/实体瘤 → 专项基金 | funds | aid-crcf-leukemia / aid-ay-child / aid-isun | 年龄/户籍/定点医院 |
-| S9 | 罕见肿瘤 → 罕见病援助 | funds | aid-ppc-rare | 诊断/基因材料；个案 |
+| S9 | 罕见肿瘤 → 肿瘤相关基金会/专项 | funds | 肿瘤相关 aidPrograms | 本台只做肿瘤；非肿瘤罕见病用单独工作台 |
 | S10 | 药在不在医保 → 目录/双通道 | drugs | drug-catalog / drug-dual-channel | 目录与配备分开 |
 | S11 | 惠民保/医疗险二次理赔 → 材料与顺序 | commercial | commercial-huiminbao / medical-claim / critical-illness | 先医保结算；不重复报 |
 | S12 | 年度汇算 → 大病医疗扣除 | commercial? / search | tax-medical-deduction | 1.5 万/8 万；本人/配偶/子女 |

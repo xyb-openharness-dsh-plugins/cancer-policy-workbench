@@ -888,7 +888,7 @@
     const matches = all.map((a) => matchTarget(a, p)).sort(matchSort)
     const kinds = unique(all.map((a) => a.kind))
     return `
-      <section class="page-head"><div><h1>基金会与慈善援助</h1><p>赠药、治疗费、儿童专项、罕见病专项、交通营养与心理支持。基金会项目随药品和资金调整，申请前一定看官网当前公告；本页只做入口与材料整理。</p></div></section>
+      <section class="page-head"><div><h1>基金会与慈善援助</h1><p>赠药、治疗费、儿童专项、交通营养与心理支持。本台只收录肿瘤相关基金会；非肿瘤罕见病请使用单独的罕见病工作台。基金会项目随药品和资金调整，申请前一定看官网当前公告；本页只做入口与材料整理。</p></div></section>
       <div class="notice danger"><b>三条边界：</b>① 正规基金会申请不收费，收费代办一律警惕；② 医保已结算的发票通常不能重复用于赠药；③ 同一项目不能重复申请，不同基金会可分别问。</div>
       <div class="filters">${kinds.map((k) => `<span class="chip">${esc(k)}</span>`).join('')}<span class="muted">共 ${all.length} 个通道</span></div>
       ${(() => {
