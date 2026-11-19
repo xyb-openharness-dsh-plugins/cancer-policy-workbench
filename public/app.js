@@ -734,7 +734,7 @@
       <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span>${m.hardFail ? '<span class="pill danger">硬性不满足</span>' : ''}</div>
       <h3 class="title">${esc(t.title)}</h3>
       <p class="meta">${esc(t.sponsor || '申办方未登记')} · ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无登记号')} · 快照 ${esc(t.snapshotDate || '未标注')}</p>
-      <div class="match-row"><div class="score ${scoreClass(m.tier)}">${m.pct === null ? '—' : m.pct + '%'}<small>登记字段符合度</small></div><div class="match-copy"><b>${esc(tierLabel(m.tier))}</b>${m.met} / ${m.compared} 项对得上 · ${m.unknown} 项待确认<br><span class="tier-note">不是入组资格；登记状态未核实。</span></div></div>
+      <div class="match-row"><div class="score ${scoreClass(m.tier)}">${m.pct === null ? '—' : m.pct + '%'}<small>登记字段符合度</small></div><div class="match-copy"><b>${esc(tierLabel(m.tier))}</b>${m.met} / ${m.compared} 项对得上 · ${m.unknown} 项待确认<br><span class="tier-note">不是入组资格；登记状态未核实，方案原文需核。</span></div></div>
       <div class="evidence">${ev}</div>
       <div class="card-actions">
         <button class="btn small primary" data-open-trial="${esc(t.recordId)}">看详情</button>
