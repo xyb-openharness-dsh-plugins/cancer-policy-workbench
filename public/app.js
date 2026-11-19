@@ -353,6 +353,7 @@
     { key: 'critical', label: '大病与医疗救助', icon: '救' },
     { key: 'disability', label: '残疾与护理补贴', icon: '补' },
     { key: 'funds', label: '基金会援助', icon: '援' },
+    { key: 'psych', label: '心理与安宁', icon: '心' },
     { key: 'drugs', label: '医保目录与药品', icon: '药' },
     { key: 'commercial', label: '商保与二次理赔', icon: '险' },
     { key: 'newdrugs', label: '新特药/赠药', icon: '药' },
@@ -363,7 +364,7 @@
   ]
 
   /* 探针覆盖清单：新增一级页必须同步这里与 scripts/probe-cancer-policy-m2.mjs。 */
-  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings'];
+  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'psych', 'drugs', 'commercial', 'newdrugs', 'applications', 'profile', 'settings'];
 
   const VIEW_META = {
     home: { title: '政策总览', crumb: '政策总览' },
@@ -374,6 +375,7 @@
     critical: { title: '大病与医疗救助', crumb: '大病与医疗救助' },
     disability: { title: '残疾与护理补贴', crumb: '残疾与护理补贴' },
     funds: { title: '基金会与慈善援助', crumb: '基金会援助' },
+    psych: { title: '心理与安宁', crumb: '心理与安宁' },
     drugs: { title: '医保目录与药品', crumb: '药物目录' },
     commercial: { title: '商保与二次理赔', crumb: '商保理赔' },
     newdrugs: { title: '新特药/赠药', crumb: '新特药/赠药' },
@@ -437,7 +439,7 @@
     document.title = `小保宝 · ${meta.title}`
     const map = {
       home: renderHome, match: renderMatch, search: renderSearch, regions: renderRegions, insurance: renderInsurance,
-      critical: renderCritical, disability: renderDisability, funds: renderFunds, drugs: renderDrugs,
+      critical: renderCritical, disability: renderDisability, funds: renderFunds, psych: renderPsych, drugs: renderDrugs,
       commercial: renderCommercial, newdrugs: renderNewDrugs, applications: renderApplications,
       profile: renderProfile, settings: renderSettings,
     }
@@ -889,6 +891,40 @@
   function renderDisability() {
     const extra = `<div class="notice action"><b>先办残疾人证：</b>肿瘤术后功能障碍也可以评残；没有残疾人证，两项补贴、辅具补贴、康复救助通常都申请不了。评残不收费或按当地规定。</div>`
     return scenePage('disability', '残疾与护理补贴', '残疾人证是前置；困难生活补贴看低保/低保边缘，重度护理补贴看一级/二级，两项可以同时领。', extra)
+  }
+
+  /* ---------------- 心理支持 / 安宁疗护 / 哀伤支持 ---------------- */
+
+  function renderPsych() {
+    const items = S.data.psychSupport || []
+    const groups = [
+      ['hotline', '心理支持热线', '先打热线；危机情况直接 12356 / 120 / 110'],
+      ['org', '癌症患者心理与康复组织', '病友组织、社工与康复活动'],
+      ['hospice', '安宁疗护', '缓解症状、照护与生命尊严，不加速也不拖延死亡'],
+      ['advance', '逝者关怀 / 生前预嘱', '提前表达意愿，减少家属决策压力'],
+      ['grief', '哀伤支持', '丧亲后的陪伴与辅导'],
+    ]
+    const typeLabel = { hotline: '热线', org: '公益组织', hospice: '安宁疗护', advance: '生前预嘱', grief: '哀伤支持' }
+    const card = (x) => `<article class="card psych-card">
+      <div class="card-top"><span class="pill ${x.type === 'hotline' ? 'danger' : x.type === 'hospice' ? 'ok' : 'action'}">${esc(typeLabel[x.type] || x.type)}</span><span class="pill soft">${esc(x.area || '')}</span></div>
+      <h3>${esc(x.title)}</h3>
+      <p>${esc(x.summary)}</p>
+      <div class="psych-contact">
+        ${x.phone ? `<b class="psych-phone${x.phone.length > 16 ? ' small' : ''}">${esc(x.phone)}</b>` : '<span class="muted">电话以官网/公众号公布为准</span>'}
+        <small>${esc(x.hours || '')}${x.org ? ' · ' + esc(x.org) : ''}</small>
+      </div>
+      <div class="card-foot">${(x.online || []).map((o) => `<button class="btn small" data-external="${esc(o.url)}">${esc(o.label)} ↗</button>`).join(' ')}<span class="muted">来源：${esc(x.org || '')}</span></div>
+    </article>`
+    return `
+      <section class="page-head"><div><h1>心理与安宁</h1><p>癌症患者与家属的心理支持热线、病友/康复组织、安宁疗护、生前预嘱与哀伤支持。这里只做入口整理，不提供心理咨询或医疗建议。</p></div></section>
+      <div class="notice danger"><b>如果现在有自伤/自杀想法：</b>立即拨打 <b>12356</b>、<b>120</b> 或 <b>110</b>，或去最近急诊；不要等本台回复。热线是公益支持，不替代精神科诊疗。</div>
+      ${groups.map(([key, label, desc]) => {
+        const list = items.filter((x) => x.type === key)
+        if (!list.length) return ''
+        return `<div class="section-title"><h2>${esc(label)}</h2><span>${esc(desc)}</span></div><div class="grid">${list.map(card).join('')}</div>`
+      }).join('')}
+      <div class="notice" style="margin-top:16px"><b>边界：</b>热线与公益组织的信息会调整，拨打前以官网/公众号最新公布为准；安宁疗护与生前预嘱不替代医生诊疗，具体医疗决策请与主管医生讨论。</div>
+    `
   }
 
   function renderFunds() {

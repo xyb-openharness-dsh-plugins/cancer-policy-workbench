@@ -1166,6 +1166,79 @@
    * 城市页提供医保/政务/民政/残联四个官方入口 + 站内检索关键词，避免深链失效。
    * 每个链接带 verified 与脚本检测状态；412/000 表示反爬或脚本不可达，浏览器仍可尝试。
    */
+
+  /* ---------------- 心理支持 / 安宁疗护 / 哀伤支持 ----------------
+   * 只收公开可核对的公益热线与组织；不是医疗机构，不替代急诊/精神科。
+   * 危机情况：12356、120、110，或就近急诊。
+   */
+  const PSYCH_SUPPORT = [
+    {
+      key: 'psych-12356', type: 'hotline', title: '全国心理援助热线 12356', org: '国家卫生健康委', phone: '12356', hours: '7×24 小时', area: '全国',
+      summary: '全国统一心理援助热线，提供心理健康科普、情绪疏导与危机干预；公益免费，仅承担通讯费。',
+      online: [], source: 'https://www.nhc.gov.cn/xcs/c100122/202412/01fe4c5b70b149cd86ce685893f87adb.shtml',
+    },
+    {
+      key: 'psych-hope24', type: 'hotline', title: '希望24热线', org: '希望24热线志愿服务中心', phone: '400-161-9995', hours: '7×24 小时', area: '全国',
+      summary: '生命危机干预热线，也覆盖抑郁、家庭与情绪困扰；接线员为心理咨询师志愿者。',
+      online: [{ label: '官网', url: 'http://www.hope9995.com/' }], source: 'http://www.hope9995.com/',
+    },
+    {
+      key: 'psych-bj-crisis', type: 'hotline', title: '北京心理危机研究与干预中心', org: '北京回龙观医院', phone: '010-82951332', hours: '24 小时', area: '北京/全国',
+      summary: '心理危机干预与自杀预防热线；外地也可拨打咨询。',
+      online: [{ label: '官网', url: 'https://www.crisis.org.cn/' }], source: 'https://www.crisis.org.cn/',
+    },
+    {
+      key: 'psych-aipu', type: 'org', title: '北京爱谱癌症患者关爱基金会', org: '爱谱基金会', phone: '', hours: '工作日', area: '全国',
+      summary: '面向癌症患者的人文关怀、心理疏导、康复支持；“健康有心”乳腺癌心理关爱项目。',
+      online: [{ label: '官网', url: 'https://www.aipufd.com/' }], source: 'https://www.aipufd.com/',
+    },
+    {
+      key: 'psych-caca', type: 'org', title: '中国抗癌协会康复分会 / 各地癌症康复会', org: '中国抗癌协会', phone: '', hours: '按当地', area: '全国',
+      summary: '病友组织、康复活动、经验分享与心理支持；具体活动联系当地癌症康复会。',
+      online: [{ label: '官网', url: 'http://www.caca.org.cn/' }], source: 'http://www.caca.org.cn/',
+    },
+    {
+      key: 'psych-isun', type: 'org', title: '新阳光慈善基金会（社工/心理支持）', org: '北京新阳光慈善基金会', phone: '010-88121028；400-006-2988', hours: '工作日 9:00–17:30', area: '全国',
+      summary: '患者支持热线、社工评估、心理支持与救助转介；白血病/血液肿瘤/儿童实体瘤为主。',
+      online: [{ label: '官网', url: 'https://www.isun.org/' }], source: 'https://www.isun.org/',
+    },
+    {
+      key: 'hospice-calc', type: 'hospice', title: '中国生命关怀协会', org: 'CALC', phone: '010-53683330', hours: '工作日', area: '全国',
+      summary: '安宁疗护培训、生命关怀、机构网络与行业倡导；不直接提供病床。',
+      online: [{ label: '官网', url: 'http://www.cncalc.com.cn/' }], source: 'http://www.cncalc.com.cn/',
+    },
+    {
+      key: 'hospice-shouqianshou', type: 'hospice', title: '上海手牵手生命关爱发展中心', org: '手牵手', phone: '021-58392908', hours: '工作日', area: '上海/线上',
+      summary: '临终关怀、病房/居家安宁服务、志愿者培训；设有“临终·哀伤与其他”家庭辅导会。',
+      online: [{ label: '官网', url: 'http://www.hihcc.org/' }], source: 'http://www.hihcc.org/',
+    },
+    {
+      key: 'hospice-sfy', type: 'hospice', title: '北京十方缘老人心灵呵护中心 / 基金会', org: '十方缘', phone: '010-60205719', hours: '工作日', area: '北京/全国',
+      summary: '临终老人心灵呵护、志愿者陪伴；不分析、不评判、不下定义。',
+      online: [{ label: '官网', url: 'http://www.sfyfoundation.com/' }], source: 'http://www.sfyfoundation.com/',
+    },
+    {
+      key: 'hospice-rong', type: 'hospice', title: '荣基金“圆满人生”安宁项目', org: '北京荣德利生慈善基金会', phone: '010-64281952', hours: '工作日', area: '全国',
+      summary: '安宁疗护专业研究、人才培养、生命教育与社区宣教。',
+      online: [{ label: '官网', url: 'https://rongfoundation.com/' }], source: 'https://rongfoundation.com/',
+    },
+    {
+      key: 'advance-lwpa', type: 'advance', title: '北京生前预嘱推广协会（选择与尊严）', org: 'LWPA', phone: '电话暂不可用；邮箱 lwpa@lwpa.org.cn', hours: '邮件/公众号', area: '全国',
+      summary: '推广生前预嘱《我的五个愿望》、尊严死与安宁疗护倡导；不提供医疗处置。',
+      online: [{ label: '官网“选择与尊严”', url: 'https://www.lwpa.org.cn/' }], source: 'https://www.lwpa.org.cn/',
+    },
+    {
+      key: 'grief-shouqianshou', type: 'grief', title: '手牵手“临终·哀伤与其他”家庭辅导会', org: '手牵手', phone: '021-58392908', hours: '按活动预约', area: '上海/线上',
+      summary: '面向有重症/临终者的家庭、丧亲者、死亡焦虑家庭；线下或线上咨询。',
+      online: [{ label: '公众号预约', url: 'http://www.hihcc.org/' }], source: 'http://www.hihcc.org/',
+    },
+    {
+      key: 'grief-sfy', type: 'grief', title: '十方缘心灵呵护 / 哀伤陪伴', org: '十方缘', phone: '010-60205719', hours: '按当地', area: '北京/全国',
+      summary: '临终与丧亲家庭陪伴、志愿者心灵呵护；以倾听和陪伴为主。',
+      online: [{ label: '官网', url: 'http://www.sfyfoundation.com/' }], source: 'http://www.sfyfoundation.com/',
+    },
+  ]
+
   const REGION_HUBS = [
     {
       key: 'national', name: '全国', province: '—', level: '国家', type: 'national',
@@ -1591,6 +1664,7 @@
     aidPrograms: AID_PROGRAMS,
     drugs: DRUGS,
     insuranceRules: INSURANCE_RULES,
+    psychSupport: PSYCH_SUPPORT,
     regionHubs: REGION_HUBS,
     regionCityProvince: REGION_CITY_PROVINCE,
     profiles: { 'demo-a': PROFILE_A, 'demo-b': PROFILE_B },

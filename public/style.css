@@ -387,3 +387,9 @@ html.pv-lock, html.pv-lock body { overflow: hidden; }
 
 /* ---------- 联系电话 / 线上咨询 ---------- */
 .hotline-number { margin: 4px 0 6px; font-size: 24px; line-height: 1.2; color: var(--brand-deep); letter-spacing: .02em; }
+
+/* ---------- 心理与安宁 ---------- */
+.psych-card .psych-contact { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 2px; }
+.psych-phone { font-size: 22px; line-height: 1.25; color: var(--brand-deep); letter-spacing: .02em; }
+.psych-contact small { color: var(--muted); font-size: 11.5px; }
+.psych-phone.small { font-size: 15px; line-height: 1.5; color: var(--ink-2); font-weight: 600; }

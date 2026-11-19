@@ -86,7 +86,7 @@
 - 评估结论：城市平铺适合“找官网”，不适合当匹配主轴；实现为独立「地区政策入口」页，匹配仍由档案参保地驱动。
 - 实现：`regionHubs` 9 个 hub（国家 + 8 城市），每城市 4 个官方入口（医保/政务/民政/残联）+ 站内检索关键词 + 已整理的省级细则；国家 hub 8 个入口。
 - 交互：城市 chips；点“设为我的参保地”才写 `region` 并重算，纯浏览零副作用；所有入口 `data-external` 打开，壳层 `window.open` 兜底。
-- 证据：`probe-cancer-policy-m2` 36/36（dev 与原型）；`test/region-hubs` 9 hub/每城 ≥4 链接全过；`probe-profile-gate` 仍 exit 0；check/test/audit 全绿（17 单测）。
+- 证据：`probe-cancer-policy-m2` 38/38（dev 与原型）；`test/region-hubs` 9 hub/每城 ≥4 链接全过；`probe-profile-gate` 仍 exit 0；check/test/audit 全绿（21 单测）。
 
 ## 8. 匹配分组与办理对象（2026-11-19 用户新增）
 
@@ -96,4 +96,11 @@
   - 每张政策/援助卡固定一行“办理：<对象> · <模式>”；下一行直接写“线上：… / 线下：…”；上海且 `community=true` 显示“上海可社区办”。
   - 详情页新增“办理对象与入口”：线上 APP 路径（含打开入口）+ 线下窗口/材料；上海显示社区中心说明。
   - `program.handling_json` 存办理元数据（migration 0002），42 条政策/援助全部有 target/mode/online/offline。
-- 证据：`probe-handling` 实测 8 个场景分组/9 个对象桶/42 卡/42 个办理行/15 个上海可社区办标记；`test/handling` 与 `test/region-hubs` 全过；`npm test` 20/20；390 宽无溢出。
+- 证据：`probe-handling` 实测 8 个场景分组/9 个对象桶/42 卡/42 个办理行/15 个上海可社区办标记；`test/handling` 与 `test/region-hubs` 全过；`npm test` 21/21；390 宽无溢出。
+
+## 9. 心理与安宁（2026-11-19 用户新增）
+
+- 要求：增加癌症患者心理支持热线、公益组织，含安宁疗护、逝者关怀、哀伤支持。
+- 实现：新增「心理与安宁」一级页，5 类 13 条：心理热线（12356/希望24/北京心理危机）、癌症康复组织（爱谱/抗癌协会康复分会/新阳光）、安宁疗护（中国生命关怀协会/手牵手/十方缘/荣基金）、生前预嘱（LWPA/选择与尊严）、哀伤支持（手牵手家庭辅导会/十方缘）。
+- 危机提示：页面顶部固定“12356 / 120 / 110 或最近急诊”；不替代精神科/医疗。
+- 证据：`probe-cancer-policy-m2` 38/38（dev 与原型）；`test/psych-support` 全过；`npm test` 21/21；390 宽无溢出。

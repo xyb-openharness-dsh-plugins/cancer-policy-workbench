@@ -1,6 +1,6 @@
 # 场景清单与双向映射
 
-> 状态：设计假设 + 公开患者叙述整理；**0 访谈**。每条场景映射到页面、数据、验收；孤儿页 = 0（14 个一级页均被 P1–P10 覆盖）。
+> 状态：设计假设 + 公开患者叙述整理；**0 访谈**。每条场景映射到页面、数据、验收；孤儿页 = 0（15 个一级页均被 P1–P11 覆盖）。
 
 | ID | 场景（触发 → 产物） | 页面 | 数据 | 验收 |
 | --- | --- | --- | --- | --- |
@@ -23,9 +23,10 @@
 | S17 | 家庭账户余额 → 家庭共济 | insurance | insurance-family | 绑定与支付范围 |
 | S18 | 照护压力/情绪 → 心理支持与病友组织 | funds / profile | aid-mental + mind 记录 | 私密；转介不诊断 |
 | S19 | 不知道自己参保地该去哪个官网 → 城市入口与关键词 | regions | regionHubs + insuranceRules | 9 hub；点开官方入口；设为参保地才改档案 |
+| S20 | 确诊后焦虑/失眠，或家属面对临终与丧亲 → 心理热线/安宁/哀伤组织 | psych | psychSupport | 5 类 13 条；危机提示 12356/120/110 |
 
 ## 覆盖检查
 
-- 14 个一级页均至少被一条场景经过：home(S1)、match(S1/S3)、search(S12/S13)、regions(S19)、insurance(S2/S3/S16/S17)、critical(S4)、disability(S5/S6)、funds(S7/S8/S9/S18)、drugs(S10)、commercial(S11)、newdrugs(S14)、applications(S15)、profile(S18)、settings(全局)。
+- 14 个一级页均至少被一条场景经过：home(S1)、match(S1/S3)、search(S12/S13)、regions(S19)、insurance(S2/S3/S16/S17)、critical(S4)、disability(S5/S6)、funds(S7/S8/S9/S18)、psych(S20)、drugs(S10)、commercial(S11)、newdrugs(S14)、applications(S15)、profile(S18)、settings(全局)。
 - 暂缓/未实现：代记与授权（P0 未做）、跨省通办线上办理直连（只给入口）、政策变更订阅（未做）、多语言（未做）。
 - 空壳页：0；每个一级页有真实数据与空态。

@@ -37,6 +37,7 @@
 | 大病与医疗救助 | 三重保障顺序、因病致贫材料 |
 | 残疾与护理补贴 | 评残前置、两项补贴、辅具、长护险 |
 | 基金会援助 | 赠药、治疗费、儿童专项、营养/心理/交通；含基金会联系电话与线上咨询 |
+| 心理与安宁 | 心理支持热线、癌症康复组织、安宁疗护、生前预嘱、哀伤支持 |
 | 医保目录与药品 | 目录查询、双通道、单行支付、常见药示例 |
 | 商保与二次理赔 | 惠民保/医疗险/重疾险、五步与材料四件套 |
 | 新特药/赠药 | 国谈/新特药目录、赠药/援助项目、从处方到赠药的费用路径 |
@@ -58,9 +59,13 @@
 | --- | --- |
 | ![新特药/赠药](docs/screenshots/v0.2.0-newdrugs.png) | ![地区政策入口](docs/screenshots/v0.2.0-regions.png) |
 
-| 390 宽 | 设置三 tab |
+| 心理与安宁 | 390 宽 |
 | --- | --- |
-| ![390 宽](docs/screenshots/v0.2.0-mobile-390.png) | ![设置](docs/screenshots/v0.2.0-settings.png) |
+| ![心理与安宁](docs/screenshots/v0.2.0-psych.png) | ![390 宽](docs/screenshots/v0.2.0-mobile-390.png) |
+
+| 设置三 tab | 基金会与援助 |
+| --- | --- |
+| ![设置](docs/screenshots/v0.2.0-settings.png) | ![基金会](docs/screenshots/v0.2.0-funds.png) |
 
 > 截图为开发版真实渲染（v0.2.0）；装到 DSH Desktop 后需用实机截图替换或增补，并标注“DSH Desktop 实机”。
 

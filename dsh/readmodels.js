@@ -91,6 +91,7 @@ export function readBootstrap(db, { dataDir = '', currentProfile = null } = {}) 
   const meta = readSetting(db, 'meta', {})
   const factDefs = readSetting(db, 'factDefs', [])
   const categories = readSetting(db, 'categories', [])
+  const psychSupport = readSetting(db, 'psychSupport', [])
   const regionHubs = readSetting(db, 'regionHubs', [])
   const regionCityProvince = readSetting(db, 'regionCityProvince', {})
   return {
@@ -102,6 +103,7 @@ export function readBootstrap(db, { dataDir = '', currentProfile = null } = {}) 
     aidPrograms: readPrograms(db).filter((p) => p.targetType === 'aid'),
     drugs: readDrugs(db),
     insuranceRules: readRules(db),
+    psychSupport,
     regionHubs,
     regionCityProvince,
     profiles,
