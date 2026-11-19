@@ -1,0 +1,95 @@
+{
+  "topic": "cancer-policy",
+  "year": "2026",
+  "snapshotDate": "2026-11-19",
+  "tool": "unified-trial-mcp @ /Users/qinxiaoqiang/Downloads/unified_search_trials/dist/src/cli/main.js",
+  "queries": [
+    {
+      "keyword": "胰腺癌",
+      "note": "小胰宝主病种；离线包覆盖"
+    },
+    {
+      "keyword": "肺癌",
+      "note": "常见实体瘤"
+    },
+    {
+      "keyword": "乳腺癌",
+      "note": "常见实体瘤"
+    },
+    {
+      "keyword": "结直肠癌",
+      "note": "常见实体瘤"
+    },
+    {
+      "keyword": "儿童肿瘤",
+      "note": "儿童专项基金场景"
+    },
+    {
+      "keyword": "神经母细胞瘤",
+      "note": "儿童罕见肿瘤"
+    }
+  ],
+  "perSourceLimit": 100,
+  "recordCount": 106,
+  "dbCount": 106,
+  "relevant": 61,
+  "sourceStatusRows": 36,
+  "channels": [
+    {
+      "id": "chinadrugtrials",
+      "state": "DENIED",
+      "reasonCode": "CHINADRUGTRIALS_NO_RESULT_TABLE",
+      "note": "ChinaDrugTrials 未返回结果表格与分页信息，无法确认本次检索是否真正执行；通常是会话失效、被限流或返回了中间页面。",
+      "count": 6
+    },
+    {
+      "id": "xyb_chinadrugtrials_archive",
+      "state": "NO_RESULTS",
+      "reasonCode": "EMPTY_RESULT_SET",
+      "note": "仅表示该离线数据包内无命中；本包是按关键词抓取的子集，不是全量 ChinaDrugTrials，也不包含数据截止日之后登记的试验。",
+      "count": 100
+    },
+    {
+      "id": "chictr_online",
+      "state": "NEEDS_SETUP",
+      "reasonCode": "UPSTREAM_BROWSER_MISSING",
+      "note": "search_trials 上游缺少浏览器运行时：browserType.launch: Executable doesn't exist at /Users/qinxiaoqiang/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+      "count": 0
+    },
+    {
+      "id": "chictr_pancreatic_archive",
+      "state": "NEEDS_SETUP",
+      "reasonCode": "PATH_MISSING",
+      "note": "路径不存在：/nonexistent/x.db",
+      "count": 0
+    },
+    {
+      "id": "ctv",
+      "state": "NO_RESULTS",
+      "reasonCode": "EMPTY_RESULT_SET",
+      "note": "仅表示本地 SQLite/FTS 索引未命中，不代表 ClinicalTrials.gov 上不存在该试验。",
+      "count": 0
+    },
+    {
+      "id": "ictrp",
+      "state": "FAILED",
+      "reasonCode": "UPSTREAM_UNKNOWN_ERROR",
+      "note": "ictrp_search 上游返回错误：上游工具返回 isError，但未提供错误详情。",
+      "count": 0
+    }
+  ],
+  "honesty": {
+    "scope": "跨癌种抽样，不是全库扫描；检索词命中才进池，通道召回有限。",
+    "statusWording": "登记 ≠ 有效 ≠ 安全 ≠ 可入组；状态一律“登记状态，未核实”。",
+    "mergeRule": "仅同一登记号（NCT/ChiCTR/CTR 等）合并，其余并排保留来源。",
+    "relevantRule": "relevant = 标题包含任一检索词的条数；不是临床相关性判定。"
+  },
+  "files": {
+    "trials-2026.jsonl": {
+      "sha256": "62cde6a7ed9651f4d75133658e80333702c5fb5cdc3efac32d9c501a47866e56"
+    },
+    "cancer-policy_trials_2026.sqlite": {
+      "sha256": "8f56ff73063f381564626425fe4088a4c812a596be75cd49a6f9a46858328bbc"
+    }
+  }
+}

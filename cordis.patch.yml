@@ -1,0 +1,7 @@
+- insert:
+    - id: cancer-policy-main
+      name: "@xyb-community/cancer-policy-workbench"
+      # 资料目录：DSH_HOME 下按 slug 隔离；服务端 dsh/index.js 真读 config.root。
+      # 用户可在顶栏「配置目录」改成其他真实目录（主目录/桌面/下载根/tmp 会被前后端双重拒绝）。
+      config:
+        root: !!js dshHomePath('cancer-policy')
