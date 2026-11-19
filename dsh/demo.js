@@ -33,6 +33,8 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
   insertSetting.run('meta', JSON.stringify(demo.meta))
   insertSetting.run('factDefs', JSON.stringify(demo.factDefs))
   insertSetting.run('categories', JSON.stringify(demo.categories))
+  insertSetting.run('regionHubs', JSON.stringify(demo.regionHubs || []))
+  insertSetting.run('regionCityProvince', JSON.stringify(demo.regionCityProvince || {}))
   insertSetting.run('demo.trials', JSON.stringify(demo.trials))
 
   const insertProgram = db.prepare(`INSERT OR REPLACE INTO program (

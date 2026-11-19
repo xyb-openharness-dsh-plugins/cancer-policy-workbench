@@ -79,3 +79,11 @@
   - 档案页：显示“匹配档案完整度 N/7”与缺项 chips；
   - 政策检索、药品目录、基金会入口、临床检索/建档仍可用。
 - 证据：`node scripts/probe-profile-gate.mjs <url>` → 不齐时 `gate=true, cards=0, scores=[]`；补齐后 `gate=false, cards=6, score=100%`（dev 与原型均 exit 0）。单测新增 2 条（15/15）。
+
+## 7. 地区政策入口（2026-11-19 用户新增）
+
+- 要求：按国家级别 + 上海/北京/广州/深圳/成都/武汉/太原/西安分类，整理政策链接，点击打开。
+- 评估结论：城市平铺适合“找官网”，不适合当匹配主轴；实现为独立「地区政策入口」页，匹配仍由档案参保地驱动。
+- 实现：`regionHubs` 9 个 hub（国家 + 8 城市），每城市 4 个官方入口（医保/政务/民政/残联）+ 站内检索关键词 + 已整理的省级细则；国家 hub 8 个入口。
+- 交互：城市 chips；点“设为我的参保地”才写 `region` 并重算，纯浏览零副作用；所有入口 `data-external` 打开，壳层 `window.open` 兜底。
+- 证据：`probe-cancer-policy-m2` 36/36（dev 与原型）；`test/region-hubs` 9 hub/每城 ≥4 链接全过；`probe-profile-gate` 仍 exit 0；check/test/audit 全绿（17 单测）。

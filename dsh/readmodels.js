@@ -90,6 +90,8 @@ export function readBootstrap(db, { trials = null, dataDir = '', currentProfile 
   const meta = readSetting(db, 'meta', {})
   const factDefs = readSetting(db, 'factDefs', [])
   const categories = readSetting(db, 'categories', [])
+  const regionHubs = readSetting(db, 'regionHubs', [])
+  const regionCityProvince = readSetting(db, 'regionCityProvince', {})
   const trialData = trials || readSetting(db, 'demo.trials', { fictional: [], realSample: [], snapshotMeta: {} })
   return {
     version: 'db-v1',
@@ -100,6 +102,8 @@ export function readBootstrap(db, { trials = null, dataDir = '', currentProfile 
     aidPrograms: readPrograms(db).filter((p) => p.targetType === 'aid'),
     drugs: readDrugs(db),
     insuranceRules: readRules(db),
+    regionHubs,
+    regionCityProvince,
     trials: trialData,
     profiles,
     order,

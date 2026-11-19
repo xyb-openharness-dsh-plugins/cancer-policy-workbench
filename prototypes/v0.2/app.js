@@ -50,6 +50,7 @@
     trialType: '全部',
     appFilter: '全部',
     settingsTab: 'workspace',
+    regionKey: 'national',
     page: null,
     savedScrollY: 0,
     pageTrigger: null,
@@ -284,6 +285,7 @@
     { key: 'home', label: '政策总览', icon: '◎' },
     { key: 'match', label: '我的匹配', icon: '✓' },
     { key: 'search', label: '政策检索', icon: '⌕' },
+    { key: 'regions', label: '地区政策入口', icon: '地' },
     { group: '按办事场景' },
     { key: 'insurance', label: '医保与异地就医', icon: '医' },
     { key: 'critical', label: '大病与医疗救助', icon: '救' },
@@ -299,12 +301,13 @@
   ]
 
   /* 探针覆盖清单：新增一级页必须同步这里与 scripts/probe-cancer-policy-m2.mjs。 */
-  const ROUTES = ['home', 'match', 'search', 'insurance', 'critical', 'disability', 'funds', 'drugs', 'commercial', 'clinical', 'applications', 'profile', 'settings'];
+  const ROUTES = ['home', 'match', 'search', 'regions', 'insurance', 'critical', 'disability', 'funds', 'drugs', 'commercial', 'clinical', 'applications', 'profile', 'settings'];
 
   const VIEW_META = {
     home: { title: '政策总览', crumb: '政策总览' },
     match: { title: '我的匹配', crumb: '我的匹配' },
     search: { title: '政策检索', crumb: '政策检索' },
+    regions: { title: '地区政策入口', crumb: '地区政策入口' },
     insurance: { title: '医保与异地就医', crumb: '医保与异地就医' },
     critical: { title: '大病与医疗救助', crumb: '大病与医疗救助' },
     disability: { title: '残疾与护理补贴', crumb: '残疾与护理补贴' },
@@ -371,7 +374,7 @@
     const meta = VIEW_META[S.view] || VIEW_META.home
     document.title = `小保宝 · ${meta.title}`
     const map = {
-      home: renderHome, match: renderMatch, search: renderSearch, insurance: renderInsurance,
+      home: renderHome, match: renderMatch, search: renderSearch, regions: renderRegions, insurance: renderInsurance,
       critical: renderCritical, disability: renderDisability, funds: renderFunds, drugs: renderDrugs,
       commercial: renderCommercial, clinical: renderClinical, applications: renderApplications,
       profile: renderProfile, settings: renderSettings,
@@ -466,6 +469,7 @@
           <div class="hero-actions">
             <button class="btn action" data-view="match">逐条看条件</button>
             <button class="btn" data-view="applications">打开申请台账（${activeApps.length} 项进行中）</button>
+            <button class="btn ghost" data-view="regions">按城市找官方入口</button>
             <button class="btn ghost" data-action="export">导出我的清单</button>
           </div>
           ${p.isDemo ? '<p class="muted" style="margin-top:10px">当前是合成演示档案；新建的档案会以 is_demo=0 单独保存，不会覆盖演示数据。</p>' : ''}
@@ -606,7 +610,11 @@
     const kw = q.kw.trim().toLowerCase()
     return policyPools().filter((t) => {
       if (q.category !== '全部' && t.category !== q.category) return false
-      if (q.region !== '全部' && !(t.regionScope || []).includes(q.region) && !(t.regionScope || []).includes('全国')) return false
+      if (q.region !== '全部' && q.region !== '全国') {
+        const scope = t.regionScope || []
+        const province = (S.data.regionCityProvince || {})[q.region] || q.region
+        if (!scope.includes(q.region) && !scope.includes(province) && !scope.includes('全国')) return false
+      }
       if (q.cancer !== '全部' && !(t.cancerScope || []).includes(q.cancer) && !(t.cancerScope || []).includes('全部')) return false
       if (kw) {
         const hay = `${t.title} ${t.summary} ${t.authority || ''} ${(t.tags || []).join(' ')}`.toLowerCase()
@@ -619,7 +627,7 @@
   function renderSearch() {
     const list = filteredPolicies()
     const cats = [{ key: '全部', label: '全部' }, ...(S.data.categories || [])]
-    const regions = ['全部', '北京', '上海', '广东', '浙江', '江苏', '山东', '河南', '四川']
+    const regions = ['全部', '全国', '上海', '北京', '广州', '深圳', '成都', '武汉', '太原', '西安', '广东', '四川', '湖北', '山西', '陕西']
     const cancers = ['全部', '胰腺癌', '肺癌', '乳腺癌', '结直肠癌', '胃癌', '肝癌', '白血病', '儿童肿瘤', '罕见肿瘤']
     return `
       <section class="page-head"><div><h1>政策检索</h1><p>按关键词、场景、参保地、癌种筛选。这里只按条件排，不显示符合度分数；要看和你档案的对照，请去「我的匹配」。</p></div></section>
@@ -658,6 +666,110 @@
       ${extraHtml || ''}
       <div class="section-title"><h2>${ready ? `与你档案相关的 ${list.length} 条` : `本场景 ${list.length} 条政策`}</h2><span>${ready ? '按条件符合度排；不是资格认定' : '完善档案后显示条件对照'}</span></div>
       <div class="grid">${list.length ? list.map(policyCard).join('') : '<div class="empty"><h3>这个场景下暂时没有可对照条目</h3><p>可以先看检索页，或补充档案后再来。</p></div>'}</div>
+    `
+  }
+
+  /* ---------------- 地区政策入口（国家/城市分类，点击打开官方入口） ---------------- */
+
+  function regionHubList() {
+    return S.data.regionHubs || []
+  }
+
+  function selectedRegionHub() {
+    const hubs = regionHubList()
+    return hubs.find((h) => h.key === S.regionKey) || hubs[0] || null
+  }
+
+  function regionProfileMatch(hub, profile) {
+    if (!hub || hub.key === 'national' || !profile) return false
+    const region = profile.facts?.region
+    return region === hub.province || region === hub.name
+  }
+
+  async function setRegionFromHub(key) {
+    const hub = regionHubList().find((h) => h.key === key)
+    if (!hub || hub.key === 'national') { toast('全国入口不改变参保地'); return }
+    const p = currentProfile()
+    if (!p) return
+    const next = hub.province
+    try {
+      if (IS_HOSTED) {
+        await api(`/subjects/${encodeURIComponent(S.profileKey)}/facts`, { facts: { region: next } })
+        await refreshBootstrap()
+        toast(`参保地已设为 ${next}${hub.type === 'city' ? `（${hub.name}）` : ''}；匹配已按新参保地重算`)
+      } else {
+        p.facts = { ...(p.facts || {}), region: next }
+        toast(`演示态：参保地已设为 ${next}${hub.type === 'city' ? `（${hub.name}）` : ''}；刷新会重置`, 'warn')
+      }
+      render()
+    } catch (error) {
+      toast('设置失败：' + error.message, 'danger')
+    }
+  }
+
+  function copyKeyword(text) {
+    try {
+      navigator.clipboard?.writeText(text).then(
+        () => toast('已复制：' + text),
+        () => toast('复制失败，请手动选中复制'),
+      )
+    } catch { toast('复制失败，请手动选中复制') }
+  }
+
+  function renderRegions() {
+    const hubs = regionHubList()
+    if (!hubs.length) return '<div class="empty"><h3>地区入口尚未载入</h3><p>请重新载入本机数据。</p></div>'
+    const hub = selectedRegionHub()
+    const p = currentProfile()
+    const profileRegion = p?.facts?.region || ''
+    const same = regionProfileMatch(hub, p)
+    const rules = (hub.ruleKeys || []).map((k) => (S.data.insuranceRules || []).find((r) => r.key === k)).filter(Boolean)
+    const national = (S.data.policies || []).filter((x) => String(x.level || '').includes('国家')).slice(0, 6)
+    const portals = (hub.portals || []).map((x) => `<article class="card portal-card">
+      <div class="card-top"><span class="pill action">${esc(x.category)}</span><span class="pill soft">脚本 ${esc(x.status || '未测')}</span></div>
+      <h3>${esc(x.title)}</h3>
+      <p>${esc(x.note || '')}</p>
+      <div class="card-foot"><button class="btn small primary" data-external="${esc(x.url)}">打开官方入口 ↗</button><span class="muted">核对 ${esc(x.verified || '未标注')}</span></div>
+    </article>`).join('')
+
+    return `
+      <section class="page-head">
+        <div><h1>地区政策入口</h1><p>按国家与城市整理官方入口。这里只负责“去哪里办/看原文”，匹配仍按你档案里的<strong>参保地</strong>；异地就医要同时看参保地和就医地。</p></div>
+        <div class="spacer"></div>
+        <button class="btn" data-view="match">回到我的匹配</button>
+      </section>
+      <div class="filters" role="tablist" aria-label="地区选择">
+        ${hubs.map((h) => `<button class="chip" data-region="${esc(h.key)}" aria-pressed="${hub.key === h.key}">${esc(h.name)}</button>`).join('')}
+      </div>
+      <div class="notice"><b>城市页不是匹配轴：</b>同一项政策可能由参保地、就医地共同决定。点“设为我的参保地”才会改档案并重算匹配；只浏览不会改任何资料。</div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-top">
+          <span class="pill action">${esc(hub.level)}</span>
+          <span class="pill soft">${esc(hub.name)}${hub.province && hub.province !== '—' && hub.province !== hub.name ? ` · ${esc(hub.province)}` : ''}</span>
+          ${same ? '<span class="pill ok">与你档案参保地一致</span>' : ''}
+          ${hub.key !== 'national' ? `<span class="pill ${profileRegion ? 'warn' : 'soft'}">你档案参保地：${esc(profileRegion || '未填')}</span>` : ''}
+        </div>
+        <h2 style="margin:6px 0 8px">${esc(hub.name)} · 官方入口</h2>
+        <p style="margin:0 0 12px;color:var(--ink-2)">${esc(hub.summary || '')}</p>
+        <div class="card-foot">
+          ${hub.key !== 'national' ? `<button class="btn primary" data-set-region="${esc(hub.key)}">设为我的参保地（${esc(hub.province)}）</button>` : '<button class="btn" data-view="search">看全国通用政策</button>'}
+          <button class="btn" data-view="search" data-region-search="${esc(hub.name)}">在政策检索中筛这个地区</button>
+        </div>
+        <p class="muted" style="margin-bottom:0">链接核对日期 ${esc((hub.portals || [])[0]?.verified || '2026-11-19')}；政策与栏目会调整，以官网最新页面为准。脚本检测 412/000 表示反爬或脚本不可达，浏览器通常仍可打开。</p>
+      </div>
+
+      <div class="section-title"><h2>${hub.key === 'national' ? '国家官方入口' : '四个官方入口'}</h2><span>医保 / 政务 / 民政 / 残联${hub.key === 'national' ? ' / 税务 / 药品 / 试验' : ''}</span></div>
+      <div class="grid">${portals}</div>
+
+      <div class="section-title"><h2>在官网搜这些词</h2><span>点一下复制，粘贴到上方入口的站内搜索</span></div>
+      <div class="filters">${(hub.keywords || []).map((k) => `<button class="chip" data-copy-text="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+
+      <div class="section-title"><h2>本地细则（本台已整理）</h2><span>${rules.length ? '只列公开口径，具体以当地为准' : '本台尚未整理该城市的独立细则'}</span></div>
+      ${rules.length ? `<div class="grid">${rules.map((r) => `<article class="card"><div class="card-top"><span class="pill action">${esc(r.region)}</span><span class="pill soft">${esc(r.category)}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.summary)}</p><p class="muted">${esc(r.detail)}</p><div class="card-foot"><button class="btn small" data-external="${esc(r.source)}">打开官方入口 ↗</button></div></article>`).join('')}</div>` : '<div class="empty"><h3>还没有这个城市的独立细则</h3><p>先打开上方医保局入口，用“在官网搜这些词”里的关键词查；本台不编造地方金额与时限。</p></div>'}
+
+      <div class="section-title"><h2>全国通用政策</h2><span>与城市无关的底层规则，先看这几条</span></div>
+      <div class="grid">${national.map((x) => `<article class="card"><div class="card-top"><span class="pill action">国家</span></div><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p><div class="card-foot"><button class="btn small primary" data-open-policy="${esc(x.key)}">看详情与官方入口</button></div></article>`).join('')}</div>
     `
   }
 
@@ -1547,7 +1659,7 @@
   }
 
   function onDocumentClick(e) {
-    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-open-trial], [data-save-policy], [data-save-trial], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-app-filter], [data-clinical-tab], [data-settings-tab], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
+    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-open-trial], [data-save-policy], [data-save-trial], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-app-filter], [data-clinical-tab], [data-settings-tab], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
     if (!t) return
 
     if (t.hasAttribute('data-external')) { e.preventDefault(); openExternal(t.getAttribute('data-external')); return }
@@ -1573,6 +1685,10 @@
     if (t.hasAttribute('data-app-filter')) { S.appFilter = t.getAttribute('data-app-filter'); render(); return }
     if (t.hasAttribute('data-clinical-tab')) { S.clinicalTab = t.getAttribute('data-clinical-tab'); render(); return }
     if (t.hasAttribute('data-settings-tab')) { S.settingsTab = t.getAttribute('data-settings-tab'); render(); return }
+    if (t.hasAttribute('data-region')) { S.regionKey = t.getAttribute('data-region'); render(); return }
+    if (t.hasAttribute('data-set-region')) { setRegionFromHub(t.getAttribute('data-set-region')); return }
+    if (t.hasAttribute('data-copy-text')) { copyKeyword(t.getAttribute('data-copy-text')); return }
+    if (t.hasAttribute('data-region-search')) { S.query.region = t.getAttribute('data-region-search'); setView('search'); return }
     if (t.hasAttribute('data-add-application')) { openApplicationForm(t.getAttribute('data-add-application')); return }
     if (t.hasAttribute('data-edit-application')) {
       const id = t.getAttribute('data-edit-application')

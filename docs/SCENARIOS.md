@@ -22,6 +22,7 @@
 | S16 | 换城市/回老家 → 医保关系转移 | insurance | insurance-transfer | 先参保后转移；年限累计 |
 | S17 | 家庭账户余额 → 家庭共济 | insurance | insurance-family | 绑定与支付范围 |
 | S18 | 照护压力/情绪 → 心理支持与病友组织 | funds / profile | aid-mental + mind 记录 | 私密；转介不诊断 |
+| S19 | 不知道自己参保地该去哪个官网 → 城市入口与关键词 | regions | regionHubs + insuranceRules | 9 hub；点开官方入口；设为参保地才改档案 |
 
 ## 覆盖检查
 

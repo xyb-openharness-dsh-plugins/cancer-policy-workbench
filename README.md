@@ -32,6 +32,7 @@
 | 政策总览 | 一眼看到可申请/待补/进行中/到期，先办三件 |
 | 我的匹配 | 政策与基金会按你的档案逐条对照，给分母与证据链，不给“资格认定” |
 | 政策检索 | 按关键词/场景/地区/癌种筛，按条件排、不掺分数 |
+| 地区政策入口 | 国家 + 上海/北京/广州/深圳/成都/武汉/太原/西安官方入口，点开即走 |
 | 医保与异地就医 | 备案三步、门慢特认定、地区细则 |
 | 大病与医疗救助 | 三重保障顺序、因病致贫材料 |
 | 残疾与护理补贴 | 评残前置、两项补贴、辅具、长护险 |
@@ -53,9 +54,13 @@
 | --- | --- |
 | ![政策详情](docs/screenshots/v0.2.0-policy-detail.png) | ![政策概要](docs/screenshots/v0.2.0-primer.png) |
 
-| 临床研究四段 | 390 宽 |
+| 临床研究四段 | 地区政策入口 |
 | --- | --- |
-| ![临床研究](docs/screenshots/v0.2.0-clinical.png) | ![390 宽](docs/screenshots/v0.2.0-mobile-390.png) |
+| ![临床研究](docs/screenshots/v0.2.0-clinical.png) | ![地区政策入口](docs/screenshots/v0.2.0-regions.png) |
+
+| 390 宽 | 设置三 tab |
+| --- | --- |
+| ![390 宽](docs/screenshots/v0.2.0-mobile-390.png) | ![设置](docs/screenshots/v0.2.0-settings.png) |
 
 > 截图为开发版真实渲染（v0.2.0）；装到 DSH Desktop 后需用实机截图替换或增补，并标注“DSH Desktop 实机”。
 

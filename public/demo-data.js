@@ -16,7 +16,7 @@
 
   const FACT_DEFS = [
     { key: 'cancerType', label: '癌种', type: 'select', options: ['胰腺癌', '肺癌', '乳腺癌', '结直肠癌', '胃癌', '肝癌', '食管癌', '淋巴瘤', '白血病', '儿童肿瘤', '罕见肿瘤', '其他'] },
-    { key: 'region', label: '参保地', type: 'select', options: ['北京', '上海', '广东', '浙江', '江苏', '山东', '河南', '四川', '湖北', '湖南', '河北', '福建', '安徽', '辽宁', '陕西', '其他'] },
+    { key: 'region', label: '参保地', type: 'select', options: ['北京', '上海', '广东', '浙江', '江苏', '山东', '河南', '四川', '湖北', '湖南', '河北', '福建', '安徽', '辽宁', '陕西', '山西', '其他'] },
     { key: 'hospital', label: '治疗医院', type: 'text' },
     { key: 'insurance', label: '参保类型', type: 'select', options: ['职工医保', '城乡居民医保', '未参保', '不清楚'] },
     { key: 'age', label: '年龄', type: 'number' },
@@ -1129,6 +1129,133 @@
     ],
   }
 
+
+  /* ---------------- 地区政策入口（按国家/城市分类，点击打开官方入口） ----------------
+   * 定位：这是“办事入口目录”，不是“匹配轴”。匹配仍按档案里的参保地；
+   * 城市页提供医保/政务/民政/残联四个官方入口 + 站内检索关键词，避免深链失效。
+   * 每个链接带 verified 与脚本检测状态；412/000 表示反爬或脚本不可达，浏览器仍可尝试。
+   */
+  const REGION_HUBS = [
+    {
+      key: 'national', name: '全国', province: '—', level: '国家', type: 'national',
+      summary: '国家层面的医保、救助、残疾、个税、药品目录与临床试验入口；全国通用政策先看这里。',
+      portals: [
+        { category: '医保', title: '国家医疗保障局', url: 'https://www.nhsa.gov.cn/', note: '政策文件、异地就医、药品目录、双通道', verified: '2026-11-19', status: '200' },
+        { category: '医保', title: '国家医保服务平台', url: 'https://fuwu.nhsa.gov.cn/', note: '异地备案、门慢特资格、年度费用汇总查询', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '中国政府网', url: 'https://www.gov.cn/', note: '国务院文件、医疗救助与个税政策', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '民政部', url: 'https://www.mca.gov.cn/', note: '低保、特困、两项补贴、慈善政策', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '中国残疾人联合会', url: 'https://www.cdpf.org.cn/', note: '残疾人证、两项补贴、辅具、康复', verified: '2026-11-19', status: '200' },
+        { category: '税务', title: '国家税务总局', url: 'https://www.chinatax.gov.cn/', note: '大病医疗专项附加扣除、年度汇算', verified: '2026-11-19', status: '200' },
+        { category: '药品', title: '国家药品监督管理局', url: 'https://www.nmpa.gov.cn/', note: '药品审批、临床试验法规', verified: '2026-11-19', status: '412（反爬，浏览器可试）' },
+        { category: '试验', title: '药物临床试验登记与信息公示平台', url: 'https://www.chinadrugtrials.org.cn/', note: '按癌种/药物/登记号检索在研试验', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '大病保险', '医疗救助', '残疾人两项补贴', '个税大病医疗', '医保目录', '双通道', '临床试验'],
+      ruleKeys: [],
+    },
+    {
+      key: 'shanghai', name: '上海', province: '上海', level: '直辖市', type: 'municipality',
+      summary: '上海参保人：异地就医备案、门诊慢特病、医疗救助、残疾人两项补贴的市级入口。',
+      portals: [
+        { category: '医保', title: '上海市医疗保障局', url: 'https://ybj.sh.gov.cn/', note: '异地就医、门慢特、医疗救助政策与办事入口', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '上海一网通办', url: 'https://zwdt.sh.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '上海市民政局', url: 'https://mzj.sh.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '上海市残疾人联合会', url: 'https://www.shdpf.org.cn/', note: '残疾人证、两项补贴、辅具、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病认定', '医疗救助', '残疾人两项补贴', '长护险'],
+      ruleKeys: ['rule-shanghai-referral'],
+    },
+    {
+      key: 'beijing', name: '北京', province: '北京', level: '直辖市', type: 'municipality',
+      summary: '北京参保人：门诊特殊病备案、异地就医、医疗救助与残疾人两项补贴的市级入口。',
+      portals: [
+        { category: '医保', title: '北京市医疗保障局', url: 'https://ybj.beijing.gov.cn/', note: '门诊特殊病、异地就医、医疗救助', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '北京市政务服务网', url: 'https://banshi.beijing.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '北京市民政局', url: 'https://mzj.beijing.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '北京市残疾人联合会', url: 'https://www.bdpf.org.cn/', note: '残疾人证、两项补贴、辅具、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['门诊特殊病备案', '异地就医备案', '医疗救助', '残疾人两项补贴'],
+      ruleKeys: ['rule-beijing-slow'],
+    },
+    {
+      key: 'guangzhou', name: '广州', province: '广东', level: '地级市', type: 'city',
+      summary: '广州参保人：广东医保双通道/单独支付、异地就医、医疗救助与两项补贴入口。',
+      portals: [
+        { category: '医保', title: '广州市医疗保障局（广州市政府专栏）', url: 'https://www.gz.gov.cn/gzsylbzj/', note: '广州医保政策、办事指南、定点查询', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '广东政务服务网', url: 'http://www.gdzwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '广州市民政局', url: 'http://mzj.gz.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '广州市残疾人联合会', url: 'https://www.gzdpf.org.cn/', note: '残疾人证、两项补贴、辅具、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '双通道', '医疗救助', '残疾人两项补贴', '惠民保'],
+      ruleKeys: ['rule-guangdong-dual'],
+    },
+    {
+      key: 'shenzhen', name: '深圳', province: '广东', level: '地级市', type: 'city',
+      summary: '深圳参保人：深圳医保、广东双通道、异地就医、医疗救助与两项补贴入口。',
+      portals: [
+        { category: '医保', title: '深圳市医疗保障局', url: 'https://hsa.sz.gov.cn/', note: '深圳医保政策、异地就医、门诊慢特病', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '深圳市人民政府', url: 'https://www.sz.gov.cn/', note: '政务办事、政策查询', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '深圳市民政局', url: 'https://mzj.sz.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '深圳市残疾人联合会', url: 'http://www.cjr.org.cn/', note: '残疾人证、两项补贴、辅具、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '双通道', '医疗救助', '残疾人两项补贴', '深圳惠民保'],
+      ruleKeys: ['rule-guangdong-dual'],
+    },
+    {
+      key: 'chengdu', name: '成都', province: '四川', level: '地级市', type: 'city',
+      summary: '成都参保人：四川单行支付/特药、异地就医、医疗救助与两项补贴入口。',
+      portals: [
+        { category: '医保', title: '成都市医疗保障局', url: 'https://cdyb.chengdu.gov.cn/', note: '成都医保政策、办事指南（脚本检测 412，浏览器可试）', verified: '2026-11-19', status: '412（反爬，浏览器可试）' },
+        { category: '政务', title: '四川政务服务网', url: 'https://www.sczwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '成都市民政局', url: 'http://cdmzj.chengdu.gov.cn/', note: '社会救助、低保、两项补贴（脚本检测 412）', verified: '2026-11-19', status: '412（反爬，浏览器可试）' },
+        { category: '残联', title: '成都市残疾人联合会', url: 'http://www.cdcl.org.cn/', note: '残疾人证、两项补贴、康复救助', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '单行支付', '医疗救助', '残疾人两项补贴'],
+      ruleKeys: ['rule-sichuan-separate'],
+    },
+    {
+      key: 'wuhan', name: '武汉', province: '湖北', level: '地级市', type: 'city',
+      summary: '武汉参保人：湖北医保、异地就医、医疗救助与两项补贴入口。',
+      portals: [
+        { category: '医保', title: '武汉市医疗保障局', url: 'https://ybj.wuhan.gov.cn/', note: '武汉医保政策、办事指南', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '湖北政务服务网', url: 'https://zwfw.hubei.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '武汉市民政局', url: 'https://mzj.wuhan.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '武汉市残疾人联合会', url: 'http://www.whdpf.org.cn/', note: '残疾人证、两项补贴、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '医疗救助', '残疾人两项补贴'],
+      ruleKeys: [],
+    },
+    {
+      key: 'taiyuan', name: '太原', province: '山西', level: '地级市', type: 'city',
+      summary: '太原参保人：山西医保、异地就医、医疗救助与两项补贴入口。',
+      portals: [
+        { category: '医保', title: '太原市医疗保障局', url: 'https://ybzx.taiyuan.gov.cn/', note: '太原医保政策、办事指南', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '山西政务服务网', url: 'https://www.sxzwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '太原市民政局', url: 'https://mzj.taiyuan.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '太原市残疾人联合会（市政府栏目）', url: 'https://taiyuan.gov.cn/tyscjrlhh.html', note: '残疾人证、两项补贴、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '医疗救助', '残疾人两项补贴'],
+      ruleKeys: [],
+    },
+    {
+      key: 'xian', name: '西安', province: '陕西', level: '地级市', type: 'city',
+      summary: '西安参保人：陕西医保、异地就医、医疗救助与两项补贴入口。',
+      portals: [
+        { category: '医保', title: '西安市医疗保障局', url: 'https://ybj.xa.gov.cn/', note: '西安医保政策、办事指南', verified: '2026-11-19', status: '200' },
+        { category: '政务', title: '陕西政务服务网', url: 'https://www.sxzwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
+        { category: '民政', title: '西安市民政局', url: 'https://mzj.xa.gov.cn/', note: '社会救助、低保、两项补贴', verified: '2026-11-19', status: '200' },
+        { category: '残联', title: '西安市残疾人联合会', url: 'http://www.xa-dpf.org.cn/', note: '残疾人证、两项补贴、康复', verified: '2026-11-19', status: '200' },
+      ],
+      keywords: ['异地就医备案', '门诊慢特病', '医疗救助', '残疾人两项补贴'],
+      ruleKeys: [],
+    },
+  ]
+
+  const REGION_CITY_PROVINCE = {
+    '全国': null,
+    '上海': '上海', '北京': '北京', '广州': '广东', '深圳': '广东',
+    '成都': '四川', '武汉': '湖北', '太原': '山西', '西安': '陕西',
+  }
+
   const DEMO_DATA = {
     meta: {
       title: '小保宝 · 肿瘤患者政策工作台',
@@ -1143,6 +1270,8 @@
     aidPrograms: AID_PROGRAMS,
     drugs: DRUGS,
     insuranceRules: INSURANCE_RULES,
+    regionHubs: REGION_HUBS,
+    regionCityProvince: REGION_CITY_PROVINCE,
     trials: TRIALS,
     profiles: { 'demo-a': PROFILE_A, 'demo-b': PROFILE_B },
     order: ['demo-a', 'demo-b'],
