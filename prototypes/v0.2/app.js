@@ -248,7 +248,7 @@
     if (s.includes('医保经办') || s.includes('医保中心')) return '医保经办机构'
     if (s.includes('定点医院') || s.includes('医院医保办') || s.includes('医院社工') || s.includes('营养科') || s.includes('科室') || s.includes('科室/慈善')) return '定点医院 / 医院窗口'
     if (s.includes('保险公司') || s.includes('惠民保')) return '保险公司 / 惠民保'
-    if (s.includes('基金会') || s.includes('慈善') || s.includes('红十字会') || s.includes('新阳光') || s.includes('病痛挑战') || s.includes('向日葵') || s.includes('中华慈善')) return '基金会 / 慈善组织'
+    if (s.includes('基金会') || s.includes('慈善') || s.includes('红十字会') || s.includes('新阳光') || s.includes('向日葵') || s.includes('中华慈善')) return '基金会 / 慈善组织'
     if (s.includes('个人所得税') || s.includes('线上查询') || s.includes('互联网') || s.includes('随申办')) return '线上平台 / APP'
     if (s.includes('人社') || s.includes('单位') || s.includes('劳动')) return '单位 / 人社部门'
     if (s.includes('研究中心') || s.includes('主研')) return '研究中心 / 主研医生'
@@ -265,6 +265,7 @@
       <span class="pill soft">办理：${esc(h.target)}</span>
       <span class="pill soft">${esc(h.mode)}</span>
       ${shanghai ? '<span class="pill ok">上海可社区办</span>' : ''}
+      ${(h.phones || [])[0] ? `<span class="pill soft">电话 ${esc(h.phones[0])}</span>` : ''}
     </div>
     <div class="handling-path"><span>线上：${esc(online)}</span><span>线下：${esc(offline)}</span></div>`
   }
@@ -285,6 +286,10 @@
     return `<div class="detail-section"><h2>办理对象与入口</h2>
       <dl class="kv"><dt>办理对象</dt><dd>${esc(h.target)}</dd><dt>办理方式</dt><dd>${esc(h.mode)}</dd></dl>
       ${shanghai ? `<div class="notice action"><b>上海可社区办：</b>${esc(h.shanghaiNote || '多数医保/救助/补贴事项可在街道社区事务受理服务中心办理；线上走“随申办”或国家医保服务平台。')}</div>` : ''}
+      <div class="card" style="margin-top:10px"><h3>电话与线上咨询</h3><dl class="kv">
+        <dt>电话</dt><dd>${(h.phones || []).length ? (h.phones || []).map(esc).join(' / ') : '以基金会/经办机构官网公布为准'}</dd>
+        <dt>线上</dt><dd>${(h.consult || []).length ? (h.consult || []).map((x) => `${esc(x.label)}${x.path ? '：' + esc(x.path) : ''}`).join('；') : '见上方线上入口'}</dd>
+      </dl></div>
       <div class="grid-2" style="margin-top:10px">
         <div class="card"><h3>线上入口</h3>${online ? `<ul class="entry-list">${online}</ul>` : '<p class="muted">本项以线下窗口为主，线上仅查询。</p>'}</div>
         <div class="card"><h3>线下窗口</h3>${offline ? `<ul class="entry-list">${offline}</ul>` : '<p class="muted">本项以线上/电话为主。</p>'}</div>
@@ -841,6 +846,10 @@
         </div>
         <p class="muted" style="margin-bottom:0">链接核对日期 ${esc((hub.portals || [])[0]?.verified || '2026-11-19')}；政策与栏目会调整，以官网最新页面为准。脚本检测 412/000 表示反爬或脚本不可达，浏览器通常仍可打开。</p>
       </div>
+
+      <div class="section-title"><h2>电话与线上咨询</h2><span>先电话问清材料，再跑窗口</span></div>
+      <div class="grid">${(hub.hotlines || []).map((x) => `<div class="card"><div class="card-top"><span class="pill action">${esc(x.label)}</span></div><h3 class="hotline-number">${esc(x.number)}</h3><p>${esc(x.note || '')}</p></div>`).join('')}</div>
+      ${(hub.onlineConsult || []).length ? `<div class="notice action" style="margin-top:12px"><b>线上咨询：</b>${hub.onlineConsult.map((x) => `<button class="btn small" data-external="${esc(x.url)}">${esc(x.label)} ↗</button>`).join(' ')}</div>` : ''}
 
       <div class="section-title"><h2>${hub.key === 'national' ? '国家官方入口' : '四个官方入口'}</h2><span>医保 / 政务 / 民政 / 残联${hub.key === 'national' ? ' / 税务 / 药品 / 试验' : ''}</span></div>
       <div class="grid">${portals}</div>

@@ -1170,6 +1170,17 @@
     {
       key: 'national', name: '全国', province: '—', level: '国家', type: 'national',
       summary: '国家层面的医保、救助、残疾、个税、药品目录与临床试验入口；全国通用政策先看这里。',
+      hotlines: [
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特、目录咨询' },
+        { label: '政务服务热线', number: '12345', note: '转当地医保/民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+        { label: '纳税服务热线', number: '12366', note: '大病医疗专项附加扣除' },
+        { label: '银行保险投诉', number: '12378', note: '商保理赔纠纷' },
+      ],
+      onlineConsult: [
+        { label: '国家医保服务平台', url: 'https://fuwu.nhsa.gov.cn/' },
+        { label: '国家医保局官网', url: 'https://www.nhsa.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '国家医疗保障局', url: 'https://www.nhsa.gov.cn/', note: '政策文件、异地就医、药品目录、双通道', verified: '2026-11-19', status: '200' },
         { category: '医保', title: '国家医保服务平台', url: 'https://fuwu.nhsa.gov.cn/', note: '异地备案、门慢特资格、年度费用汇总查询', verified: '2026-11-19', status: '200' },
@@ -1185,6 +1196,16 @@
     {
       key: 'shanghai', name: '上海', province: '上海', level: '直辖市', type: 'municipality',
       summary: '上海参保人：异地就医备案、门诊慢特病、医疗救助、残疾人两项补贴的市级入口。',
+      hotlines: [
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特、医疗救助' },
+        { label: '市民服务热线', number: '021-12345', note: '转医保/民政/残联' },
+        { label: '社区事务受理热线', number: '962200', note: '社区事务受理中心地址/事项咨询' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '随申办', url: 'https://zwdt.sh.gov.cn/' },
+        { label: '上海市医保局', url: 'https://ybj.sh.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '上海市医疗保障局', url: 'https://ybj.sh.gov.cn/', note: '异地就医、门慢特、医疗救助政策与办事入口', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '上海一网通办', url: 'https://zwdt.sh.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1197,6 +1218,15 @@
     {
       key: 'beijing', name: '北京', province: '北京', level: '直辖市', type: 'municipality',
       summary: '北京参保人：门诊特殊病备案、异地就医、医疗救助与残疾人两项补贴的市级入口。',
+      hotlines: [
+        { label: '市医保局', number: '010-55528991', note: '门诊特殊病、异地就医' },
+        { label: '市民服务热线', number: '010-12345', note: '转医保/民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '北京医保公共服务平台', url: 'http://fw.ybj.beijing.gov.cn/' },
+        { label: '北京市医保局', url: 'https://ybj.beijing.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '北京市医疗保障局', url: 'https://ybj.beijing.gov.cn/', note: '门诊特殊病、异地就医、医疗救助', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '北京市政务服务网', url: 'https://banshi.beijing.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1209,6 +1239,15 @@
     {
       key: 'guangzhou', name: '广州', province: '广东', level: '地级市', type: 'city',
       summary: '广州参保人：广东医保双通道/单独支付、异地就医、医疗救助与两项补贴入口。',
+      hotlines: [
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特、双通道' },
+        { label: '市政务服务热线', number: '020-12345', note: '转医保/民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '广东政务服务网', url: 'http://www.gdzwfw.gov.cn/' },
+        { label: '广州市医保专栏', url: 'https://www.gz.gov.cn/gzsylbzj/' },
+      ],
       portals: [
         { category: '医保', title: '广州市医疗保障局（广州市政府专栏）', url: 'https://www.gz.gov.cn/gzsylbzj/', note: '广州医保政策、办事指南、定点查询', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '广东政务服务网', url: 'http://www.gdzwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1221,6 +1260,15 @@
     {
       key: 'shenzhen', name: '深圳', province: '广东', level: '地级市', type: 'city',
       summary: '深圳参保人：深圳医保、广东双通道、异地就医、医疗救助与两项补贴入口。',
+      hotlines: [
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特、双通道' },
+        { label: '市政务服务热线', number: '0755-12345', note: '转医保/民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '深圳市政府', url: 'https://www.sz.gov.cn/' },
+        { label: '深圳市医保局', url: 'https://hsa.sz.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '深圳市医疗保障局', url: 'https://hsa.sz.gov.cn/', note: '深圳医保政策、异地就医、门诊慢特病', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '深圳市人民政府', url: 'https://www.sz.gov.cn/', note: '政务办事、政策查询', verified: '2026-11-19', status: '200' },
@@ -1233,6 +1281,15 @@
     {
       key: 'chengdu', name: '成都', province: '四川', level: '地级市', type: 'city',
       summary: '成都参保人：四川单行支付/特药、异地就医、医疗救助与两项补贴入口。',
+      hotlines: [
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特、单行支付' },
+        { label: '市政务服务热线', number: '028-12345', note: '转医保/民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '四川政务服务网', url: 'https://www.sczwfw.gov.cn/' },
+        { label: '成都市医保局', url: 'https://cdyb.chengdu.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '成都市医疗保障局', url: 'https://cdyb.chengdu.gov.cn/', note: '成都医保政策、办事指南（脚本检测 412，浏览器可试）', verified: '2026-11-19', status: '412（反爬，浏览器可试）' },
         { category: '政务', title: '四川政务服务网', url: 'https://www.sczwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1245,6 +1302,16 @@
     {
       key: 'wuhan', name: '武汉', province: '湖北', level: '地级市', type: 'city',
       summary: '武汉参保人：湖北医保、异地就医、医疗救助与两项补贴入口。',
+      hotlines: [
+        { label: '市医保局', number: '027-83618952', note: '医保政策/办事咨询' },
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特' },
+        { label: '市政务服务热线', number: '027-12345', note: '转民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '湖北政务服务网', url: 'https://zwfw.hubei.gov.cn/' },
+        { label: '武汉市医保局', url: 'https://ybj.wuhan.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '武汉市医疗保障局', url: 'https://ybj.wuhan.gov.cn/', note: '武汉医保政策、办事指南', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '湖北政务服务网', url: 'https://zwfw.hubei.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1257,6 +1324,15 @@
     {
       key: 'taiyuan', name: '太原', province: '山西', level: '地级市', type: 'city',
       summary: '太原参保人：山西医保、异地就医、医疗救助与两项补贴入口。',
+      hotlines: [
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特' },
+        { label: '市政务服务热线', number: '0351-12345', note: '转医保/民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '山西政务服务网', url: 'https://www.sxzwfw.gov.cn/' },
+        { label: '太原市医保局', url: 'https://ybzx.taiyuan.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '太原市医疗保障局', url: 'https://ybzx.taiyuan.gov.cn/', note: '太原医保政策、办事指南', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '山西政务服务网', url: 'https://www.sxzwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1269,6 +1345,16 @@
     {
       key: 'xian', name: '西安', province: '陕西', level: '地级市', type: 'city',
       summary: '西安参保人：陕西医保、异地就医、医疗救助与两项补贴入口。',
+      hotlines: [
+        { label: '市医保局', number: '029-67095970', note: '医保政策/办事咨询' },
+        { label: '医保服务热线', number: '12393', note: '异地就医、门慢特' },
+        { label: '市政务服务热线', number: '029-12345', note: '转民政/残联' },
+        { label: '残疾人服务热线', number: '12385', note: '残疾人证、两项补贴' },
+      ],
+      onlineConsult: [
+        { label: '陕西政务服务网', url: 'https://www.sxzwfw.gov.cn/' },
+        { label: '西安市医保局', url: 'https://ybj.xa.gov.cn/' },
+      ],
       portals: [
         { category: '医保', title: '西安市医疗保障局', url: 'https://ybj.xa.gov.cn/', note: '西安医保政策、办事指南', verified: '2026-11-19', status: '200' },
         { category: '政务', title: '陕西政务服务网', url: 'https://www.sxzwfw.gov.cn/', note: '医保备案、补贴申请等政务事项', verified: '2026-11-19', status: '200' },
@@ -1423,12 +1509,72 @@
     'aid-mental': { target: '康复会/心理热线', mode: '线下活动 + 线上热线', community: false, online: [{ label: '心理援助热线/康复会公众号', path: '按当地公布热线' }], offline: [{ label: '当地癌症康复会/医院心理科', path: '问医院社工/护士站', note: '无需材料' }] },
   }
 
+  /* 联系电话与线上咨询：只写公开可核对号码；不能确认的写官网/公众号入口，不编号码。 */
+  const CATEGORY_CONTACTS = {
+    insurance: {
+      phones: ['12393 医保服务热线', '12345 政务服务热线'],
+      consult: [
+        { label: '国家医保服务平台 APP', path: '异地备案 / 门慢特资格 / 年度费用汇总' },
+        { label: '随申办（上海）', path: '搜索“医保服务”或具体事项' },
+      ],
+    },
+    critical: {
+      phones: ['12393 医保服务热线', '12345 政务服务热线'],
+      consult: [
+        { label: '随申办（上海）', path: '搜索“医疗救助/社会救助”' },
+        { label: '国家医保服务平台 APP', path: '年度费用汇总/结算单查询' },
+      ],
+    },
+    disability: {
+      phones: ['12385 残疾人服务热线', '12345 政务服务热线'],
+      consult: [
+        { label: '随申办（上海）', path: '搜索“残疾人证/两项补贴”' },
+        { label: '国家政务服务平台', path: '跨省通办 → 残疾人两项补贴' },
+      ],
+    },
+    drug: {
+      phones: ['12393 医保服务热线'],
+      consult: [{ label: '国家医保服务平台 APP', path: '药品目录/国谈药配备机构查询' }],
+    },
+    commercial: {
+      phones: ['12378 银行保险消费者投诉维权热线'],
+      consult: [{ label: '保险公司公众号/APP', path: '理赔报案/材料上传' }],
+    },
+    tax: {
+      phones: ['12366 纳税服务热线'],
+      consult: [{ label: '个人所得税 APP', path: '专项附加扣除 → 大病医疗' }],
+    },
+    fund: {
+      phones: ['以基金会官网/公众号公布为准'],
+      consult: [{ label: '基金会官网/公众号', path: '项目公告 → 患者申请通道' }],
+    },
+  }
+
+  const CONTACTS = {
+    'aid-cfchina-pap': { phones: ['010-67194642（赛可瑞项目）', '010-67770237（英立达项目）'], consult: [{ label: '中国癌症基金会官网/项目公众号', path: '慈善援助 → 对应项目当前公告' }] },
+    'aid-ccf-drug': { phones: ['010-66083260', '010-83368380（易瑞沙项目）'], consult: [{ label: '中华慈善总会官网', path: '健康医疗 → 药品援助项目' }] },
+    'aid-crcf-leukemia': { phones: ['010-85594999', '010-999（人道救助热线）'], consult: [{ label: '“红救助”小程序/官网', path: '白血病资助申请' }] },
+    'aid-ay-child': { phones: ['010-80939327'], consult: [{ label: '爱佑官网/定点医院慈善窗口', path: '儿童医疗救助项目申请' }] },
+    'aid-isun': { phones: ['010-88121028', '400-006-2988（癌症患者支持热线）'], consult: [{ label: '新阳光公众号', path: '服务中心 → 患者登记' }] },
+    'aid-sunflower': { phones: [], consult: [{ label: '向日葵儿童公众号', path: '就诊导航/求助登记' }] },
+    'aid-bqejjh': { phones: ['010-88115501'], consult: [{ label: '白求恩公益基金会官网', path: '项目动态/肿瘤患者援助项目' }] },
+    'aid-rong': { phones: ['010-64281952'], consult: [{ label: '荣基金官网/公众号', path: '助医/安宁疗护项目咨询' }] },
+    'aid-cswef-919': { phones: ['4009-010-919'], consult: [{ label: '919 大病救助工程公众号/小程序', path: '我要求助' }] },
+    'aid-cphcf-pap': { phones: ['010-53153919（生命之钥项目）', '010-64222919（共赋友助项目）'], consult: [{ label: '初基会“患者援助”栏目', path: '选择当前肿瘤项目 → 项目申请' }] },
+    'aid-9958': { phones: ['400-006-9958'], consult: [{ label: '9958 公众号/官网', path: '求助登记' }] },
+    'aid-public-fundraising': { phones: [], consult: [{ label: '水滴公益/轻松公益/腾讯公益', path: '个人求助 → 提交材料' }] },
+    'aid-hospital-socialwork': { phones: [], consult: [{ label: '就诊医院医务社工/慈善窗口', path: '护士站/医务科咨询' }] },
+    'aid-travel': { phones: [], consult: [{ label: '基金会官网/医院社工', path: '项目公告' }] },
+    'aid-nutrition': { phones: [], consult: [{ label: '医院营养科/基金会', path: '项目申请' }] },
+    'aid-mental': { phones: ['12356 心理援助热线（部分地区）'], consult: [{ label: '当地癌症康复会/医院心理科', path: '问医院社工/护士站' }] },
+  }
+
   for (const p of POLICIES) {
     const base = CATEGORY_HANDLING[p.category] || CATEGORY_HANDLING.insurance
-    p.handling = { ...base, ...(HANDLING_OVERRIDES[p.key] || {}) }
+    p.handling = { ...base, ...(CATEGORY_CONTACTS[p.category] || {}), ...(HANDLING_OVERRIDES[p.key] || {}) }
   }
   for (const p of AID_PROGRAMS) {
-    p.handling = { ...CATEGORY_HANDLING.fund, ...(HANDLING_OVERRIDES[p.key] || {}) }
+    p.handling = { ...CATEGORY_HANDLING.fund, ...(CATEGORY_CONTACTS.fund || {}), ...(CONTACTS[p.key] || {}), ...(HANDLING_OVERRIDES[p.key] || {}) }
   }
 
   const DEMO_DATA = {

@@ -19,6 +19,8 @@ test('地区入口：国家 + 8 个城市，链接可按组打开', () => {
       assert.ok(portal.title && portal.category, `${hub.name} 入口缺标题/类别`)
     }
     assert.ok((hub.keywords || []).length > 0, `${hub.name} 缺站内检索关键词`)
+    assert.ok((hub.hotlines || []).length >= 3, `${hub.name} 缺政策窗口电话`)
+    assert.ok((hub.onlineConsult || []).length >= 1, `${hub.name} 缺线上咨询入口`)
   }
 })
 

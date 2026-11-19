@@ -96,4 +96,4 @@
   - 每张政策/援助卡固定一行“办理：<对象> · <模式>”；下一行直接写“线上：… / 线下：…”；上海且 `community=true` 显示“上海可社区办”。
   - 详情页新增“办理对象与入口”：线上 APP 路径（含打开入口）+ 线下窗口/材料；上海显示社区中心说明。
   - `program.handling_json` 存办理元数据（migration 0002），42 条政策/援助全部有 target/mode/online/offline。
-- 证据：`probe-handling` 实测 8 个场景分组/9 个对象桶/40 卡/40 个办理行/15 个上海可社区办标记；`test/handling` 与 `test/region-hubs` 全过；`npm test` 19/19；390 宽无溢出。
+- 证据：`probe-handling` 实测 8 个场景分组/9 个对象桶/42 卡/42 个办理行/15 个上海可社区办标记；`test/handling` 与 `test/region-hubs` 全过；`npm test` 20/20；390 宽无溢出。
