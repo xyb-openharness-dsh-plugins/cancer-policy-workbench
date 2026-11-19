@@ -45,6 +45,7 @@
     trialKw: '',
     trialType: '全部',
     appFilter: '全部',
+    settingsTab: 'workspace',
     page: null,
     savedScrollY: 0,
     pageTrigger: null,
@@ -378,7 +379,9 @@
     const matches = matchAll(p)
     const eligible = matches.filter((m) => m.tier === 'all' || m.tier === 'partial')
     const needInfo = matches.filter((m) => m.tier === 'need')
-    const apps = p.applications || []
+    const allApps = p.applications || []
+    const apps = allApps.filter((a) => !a.private)
+    const privateApps = allApps.length - apps.length
     const activeApps = apps.filter((a) => !['已通过', '已到账', '已放弃'].includes(a.status))
     const dueSoon = apps.filter((a) => {
       const d = daysUntil(a.dueOn)
@@ -422,7 +425,7 @@
         <div class="hero-side">
           <div class="row"><span>可申请 / 可争取</span><b>${eligible.length} 项</b></div>
           <div class="row"><span>待补信息</span><b>${needInfo.length} 项</b></div>
-          <div class="row"><span>进行中的申请</span><b>${activeApps.length} 项</b></div>
+          <div class="row"><span>进行中的申请</span><b>${activeApps.length} 项${privateApps ? `（另有 ${privateApps} 条私密不显示）` : ''}</b></div>
           <div class="row"><span>30 天内到期</span><b>${dueSoon.length} 项</b></div>
           <div class="row"><span>已收藏</span><b>${(p.savedPolicies || []).length} 项</b></div>
         </div>
@@ -697,7 +700,7 @@
     const facts = profile?.facts || {}
     const criteria = [
       { fact: 'cancerType', op: 'in', value: trial.cancerScope || [], hard: true, label: `研究关注的癌种：${(trial.cancerScope || []).join('/')}` },
-      { fact: 'age', op: 'between', value: [trial.ageMin ?? 18, trial.ageMax ?? 75], hard: true, label: `年龄范围：${trial.ageMin ?? 18}–${trial.ageMax ?? 75} 岁` },
+      { fact: 'age', op: 'exists', hard: false, label: '年龄已填写（方案年龄要求需到登记页核对）' },
       { fact: 'treatment', op: 'exists', hard: false, label: '有当前治疗/诊断信息' },
       { fact: 'region', op: 'exists', hard: false, label: '参保地已填写（用于联系中心）' },
     ]
@@ -733,7 +736,7 @@
     return `<article class="card trial-card">
       <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span>${m.hardFail ? '<span class="pill danger">硬性不满足</span>' : ''}</div>
       <h3 class="title">${esc(t.title)}</h3>
-      <p class="meta">${esc(t.sponsor || '申办方未登记')} · ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无登记号')} · 快照 ${esc(t.snapshotDate || '未标注')}</p>
+      <p class="meta">${esc(t.sponsor || '申办方未登记')} · ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无登记号')} · 年龄要求未登记 · 快照 ${esc(t.snapshotDate || '未标注')}</p>
       <div class="match-row"><div class="score ${scoreClass(m.tier)}">${m.pct === null ? '—' : m.pct + '%'}<small>登记字段符合度</small></div><div class="match-copy"><b>${esc(tierLabel(m.tier))}</b>${m.met} / ${m.compared} 项对得上 · ${m.unknown} 项待确认<br><span class="tier-note">不是入组资格；登记状态未核实，方案原文需核。</span></div></div>
       <div class="evidence">${ev}</div>
       <div class="card-actions">
@@ -750,8 +753,11 @@
     const relevant = all.filter((t) => trialRelevant(t, p))
     const meta = S.data.trials?.snapshotMeta || {}
     const tabs = [['match', '匹配'], ['build', '建档'], ['search', '检索'], ['saved', '收藏']]
+    const fictionalCount = all.filter((t) => t.fictional).length
+    const snapshotTotal = meta.total ?? all.length
+    const relevantTotal = meta.relevant ?? relevant.length
     const head = `
-      <section class="page-head"><div><h1>临床研究</h1><p>已载 ${all.length} 条（含 ${all.filter((t) => t.fictional).length} 条虚构示例） / 快照 ${esc(meta.snapshotDate || '未标注')} 条 · <b>相关 ${relevant.length} 条</b> · 相关 0 不代表“没有研究”：检索词命中才进池、通道召回有限。</p></div></section>
+      <section class="page-head"><div><h1>临床研究</h1><p>已载 ${all.length} 条（快照抽样 ${all.length - fictionalCount} 条 + 虚构示例 ${fictionalCount} 条） / 快照 ${snapshotTotal} 条 · <b>相关 ${relevantTotal} 条</b>（按标题关键词统计） · 不是全库扫描 · 快照 ${esc(meta.snapshotDate || '未标注')}。相关 0 不代表“没有研究”：检索词命中才进池、通道召回有限；完整快照由服务层按关键词检索。</p></div></section>
       <div class="seg" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${S.clinicalTab === k}" data-clinical-tab="${k}">${l}</button>`).join('')}</div>
     `
     let body = ''
@@ -856,21 +862,36 @@
     const meta = S.data.trials?.snapshotMeta || {}
     const channels = meta.channels || []
     const sources = unique((S.data.policies || []).map((p) => p.source?.title).filter(Boolean)).slice(0, 12)
-    return `
-      <section class="page-head"><div><h1>设置与口径</h1><p>这里只放假不坏的东西：资料目录、临床快照状态、政策来源、版本与隐私口径。政策条款本身以经办机构答复为准。</p></div></section>
-      <div class="section-title"><h2>资料目录</h2><span>真实选择器；拒绝主目录/桌面/下载根/tmp</span></div>
-      <div class="settings-row"><div class="copy"><b>当前资料目录</b><span>${S.dir ? esc(S.dir) : '未设置（使用默认数据根）'}</span><span>${esc(S.dirNote || '选完会写入本机设置，重开仍在；旧目录数据不会自动搬迁。')}</span></div><button class="btn primary" data-action="pick-dir">配置目录</button></div>
-      <div class="settings-row"><div class="copy"><b>大字模式</b><span>只放大字号，不改布局</span></div><button class="btn" data-action="font" aria-pressed="${S.large}">${S.large ? '标准字' : '大字 Aa'}</button></div>
-      <div class="section-title"><h2>临床数据库</h2><span>逐通道终态；FAILED 不算查过</span></div>
-      <div class="card">
+    const tab = S.settingsTab || 'workspace'
+    const tabs = [['workspace', '工作区'], ['mineru', '文档解析（MinerU）'], ['clinical', '临床数据库']]
+    const tabBar = `<div class="seg" role="tablist" aria-label="设置分类">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-settings-tab="${k}">${l}</button>`).join('')}</div>`
+    let body = ''
+    if (tab === 'mineru') {
+      body = `<div class="card" style="margin-top:14px">
+        <div class="section-title" style="margin-top:0"><h2>本台未接入 MinerU 文档解析</h2><span>如实标注，不联网</span></div>
+        <p>政策工作台不解析病历/报告原件，因此没有 Token、没有上传、没有云调用。下面的勾选只表示你已阅读说明，保存不联网、不发送任何内容。</p>
+        <label class="check-item"><input type="checkbox" data-mineru-ack><span><b>我已知悉：本台未接入文档解析</b><small>勾选与保存都不联网；不会上传任何文件。</small></span></label>
+        <div class="card-foot"><button class="btn" disabled>保存 Token（未接入，禁用）</button><span class="muted">如需解析纸质报告，请使用家族内已接入 MinerU 的病种工作台。</span></div>
+      </div>`
+    } else if (tab === 'clinical') {
+      body = `<div class="card" style="margin-top:14px">
+        <div class="section-title" style="margin-top:0"><h2>临床数据库快照</h2><span>逐通道终态；FAILED 不算查过</span></div>
         <p>已载 ${(S.data.trials?.fictional || []).length + (S.data.trials?.realSample || []).length} 条（含虚构示例）/ 快照 ${esc(meta.snapshotDate || '未标注')} · 相关 ${esc(meta.relevant ?? '未计算')} 条。${esc(meta.note || '')}</p>
         ${channels.length ? `<div class="table-wrap"><table><thead><tr><th>通道</th><th>终态</th><th>条数</th><th>说明</th></tr></thead><tbody>${channels.map((c) => `<tr><td>${esc(c.id || c.sourceId)}</td><td>${esc(c.state)}</td><td>${esc(c.count ?? '—')}</td><td>${esc(c.note || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">原型阶段使用演示抽样；M4 采集后这里显示四通道终态与条数。</p>'}
         <p class="muted">相关 0 ≠ 没有研究：检索词命中才进池、通道召回有限，登记状态未核实。</p>
-      </div>
-      <div class="section-title"><h2>政策来源与核对</h2><span>每条详情页都带来源与核对日期</span></div>
-      <div class="card"><ul>${sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="muted">本台只做公开信息整理，不代替官方答复；金额、比例、时限以参保地/经办机构最新文件为准。</p></div>
+      </div>`
+    } else {
+      body = `<div class="settings-row" style="margin-top:14px"><div class="copy"><b>当前资料目录</b><span>${S.dir ? esc(S.dir) : '未设置（使用默认数据根）'}</span><span>${esc(S.dirNote || '选完会写入本机设置，重开仍在；旧目录数据不会自动搬迁。')}</span></div><button class="btn primary" data-action="pick-dir">配置目录</button></div>
+      <div class="settings-row"><div class="copy"><b>大字模式</b><span>只放大字号，不改布局</span></div><button class="btn" data-action="font" aria-pressed="${S.large}">${S.large ? '标准字' : '大字 Aa'}</button></div>
+      <div class="section-title"><h2>政策来源与口径</h2><span>每条详情页都带来源与核对日期</span></div>
+      <div class="card"><ul>${sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="muted">本台只做公开信息整理，不代替官方答复；金额、比例、时限以参保地/经办机构最新文件为准。“仅回顾不解读”“不同方法/机构不合并”“解读归医生”。</p></div>
       <div class="section-title"><h2>版本与构建</h2><span>版本走 VERSION 唯一源</span></div>
-      <div class="card"><dl class="kv"><dt>版本</dt><dd>v${esc(S.data.meta.version)}</dd><dt>构建日期</dt><dd>${esc(S.data.meta.generatedAt || '未标注')}</dd><dt>数据形态</dt><dd>${IS_HOSTED ? '开发版（服务端 sqlite）' : '原型（file:// / 内存演示）'}</dd><dt>口径</dt><dd>${esc(S.data.meta.disclaimer)}</dd></dl><div class="card-foot"><button class="btn" data-action="about">关于与免责声明</button><button class="btn ghost" data-action="export">导出</button></div></div>
+      <div class="card"><dl class="kv"><dt>版本</dt><dd>v${esc(S.data.meta.version)}</dd><dt>构建日期</dt><dd>${esc(S.data.meta.generatedAt || '未标注')}</dd><dt>数据形态</dt><dd>${IS_HOSTED ? '开发版（服务端 sqlite）' : '原型（file:// / 内存演示）'}</dd><dt>口径</dt><dd>${esc(S.data.meta.disclaimer)}</dd></dl><div class="card-foot"><button class="btn" data-action="about">关于与免责声明</button><button class="btn ghost" data-action="export">导出</button></div></div>`
+    }
+    return `
+      <section class="page-head"><div><h1>设置与口径</h1><p>三块：工作区（资料目录/字号/来源）、文档解析（本台未接入，如实标注）、临床数据库（快照与通道终态）。政策条款本身以经办机构答复为准。</p></div></section>
+      ${tabBar}
+      ${body}
     `
   }
 
@@ -988,7 +1009,7 @@
     if (!t) return '<div class="empty"><h3>没有找到这条研究</h3></div>'
     const m = trialMatch(t, currentProfile())
     return `<div class="detail-hero"><div class="meta"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '类型未登记')}</span></div><h1>${esc(t.title)}</h1><p>${esc(t.sponsor || '申办方未登记')} · 登记号 ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无')}</p></div>
-      <div class="notice" style="margin-top:14px"><b>不是入组资格。</b>登记信息不等于招募；是否入组由研究中心按方案评估。${t.fictional ? '这条是虚构示例，不可用于报名。' : '登记状态未核实，快照日期 ' + esc(t.snapshotDate || '未标注') + '。'}</div>
+      <div class="notice" style="margin-top:14px"><b>不是入组资格。</b>登记信息不等于招募；是否入组由研究中心按方案评估。${t.fictional ? '这条是虚构示例，不可用于报名。' : '登记状态未核实，快照日期 ' + esc(t.snapshotDate || '未标注') + '。'} 本机快照只存登记的结构化字段，年龄与入排标准请到官方登记页核对。</div>
       <div class="detail-section"><h2>逐条对照</h2><div class="evidence">${m.criteria.map((e) => `<div class="ev ${e.state}"><span class="mark">${e.state === 'met' ? '✓' : e.state === 'miss' ? '✕' : '?'}</span><span class="detail"><b>${esc(e.label)}</b>：记录里是「${esc(isUnknown(e.actual) ? '未填写/待确认' : factLabel(e.fact, e.actual))}」</span></div>`).join('')}</div></div>
       <div class="detail-section"><h2>下一步</h2><p>带病理报告、基因检测（如有）和既往治疗记录，找主研医生或研究护士评估；不要通过非官方渠道报名。费用边界以知情同意书为准。</p></div>
       ${t.sourceUrl ? sourceLine({ title: '官方登记页', url: t.sourceUrl, kind: 'registry', verified: t.snapshotDate, note: '登记状态未核实。' }) : ''}`
@@ -1420,7 +1441,7 @@
   }
 
   function onDocumentClick(e) {
-    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-open-trial], [data-save-policy], [data-save-trial], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-app-filter], [data-clinical-tab], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
+    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-open-trial], [data-save-policy], [data-save-trial], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-app-filter], [data-clinical-tab], [data-settings-tab], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
     if (!t) return
 
     if (t.hasAttribute('data-external')) { e.preventDefault(); openExternal(t.getAttribute('data-external')); return }
@@ -1445,6 +1466,7 @@
     if (t.hasAttribute('data-match-filter')) { S.matchFilter = t.getAttribute('data-match-filter'); render(); return }
     if (t.hasAttribute('data-app-filter')) { S.appFilter = t.getAttribute('data-app-filter'); render(); return }
     if (t.hasAttribute('data-clinical-tab')) { S.clinicalTab = t.getAttribute('data-clinical-tab'); render(); return }
+    if (t.hasAttribute('data-settings-tab')) { S.settingsTab = t.getAttribute('data-settings-tab'); render(); return }
     if (t.hasAttribute('data-add-application')) { openApplicationForm(t.getAttribute('data-add-application')); return }
     if (t.hasAttribute('data-edit-application')) {
       const id = t.getAttribute('data-edit-application')

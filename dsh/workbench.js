@@ -256,7 +256,7 @@ export class Workbench {
       try {
         const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
         const rdb = new DatabaseSync(dbPath, { readOnly: true })
-        const rows = rdb.prepare('SELECT * FROM trials ORDER BY rowid LIMIT 24').all()
+        const rows = rdb.prepare('SELECT * FROM trials ORDER BY rowid LIMIT 200').all()
         rdb.close()
         const realSample = rows.map((r) => ({
           recordId: r.record_id, title: r.title, studyType: r.study_type,
