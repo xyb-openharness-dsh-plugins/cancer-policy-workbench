@@ -55,6 +55,23 @@ try {
     check(`route:${route}:errors`, '渲染无 pageerror', errors.length === before, errors.slice(before).join(' | '))
   }
 
+  // 首页「先办这三件」：胰腺癌档案第一件必须是加入小胰宝社区
+  await page.evaluate(() => { location.hash = '#view=home' })
+  await new Promise((r) => setTimeout(r, 400))
+  const firstAction = await page.evaluate(() => {
+    const sec = [...document.querySelectorAll('#main .section-title')].find((x) => x.textContent.includes('先办这三件'))
+    const grid = sec?.nextElementSibling
+    const first = grid?.firstElementChild
+    return {
+      cls: first?.className || '',
+      children: grid?.children.length || 0,
+      policyCards: grid?.querySelectorAll('.policy-card').length || 0,
+      guideSteps: first?.querySelectorAll('.join-guide li').length || 0,
+      text: first?.textContent || '',
+    }
+  })
+  check('home:first-action', '胰腺癌档案“先办这三件”第 1 件是加入小胰宝社区', firstAction.cls.includes('first-action-community') && firstAction.children === 3 && firstAction.policyCards === 2 && firstAction.guideSteps === 2 && /小胰宝社区/.test(firstAction.text), JSON.stringify(firstAction))
+
   // 匹配卡：分母与待确认口径
   await page.evaluate(() => { location.hash = '#view=match' })
   await new Promise((r) => setTimeout(r, 300))

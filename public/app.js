@@ -502,7 +502,9 @@
         ${apps.length ? `<div class="timeline">${apps.slice().sort((a, b) => (a.dueOn || '').localeCompare(b.dueOn || '')).slice(0, 5).map(appItem).join('')}</div>` : '<div class="empty"><h3>还没有申请记录</h3><p>完善档案后可从政策详情页加入申请台账。</p></div>'}
       `
     }
-    const urgent = eligible.slice().sort(matchSort).slice(0, 3)
+    const isPancreatic = p.facts?.cancerType === '胰腺癌'
+    const community = isPancreatic ? (S.data.psychSupport || []).find((x) => x.featured) : null
+    const urgent = eligible.slice().sort(matchSort).slice(0, community ? 2 : 3)
     const categories = S.data.categories || []
     const catCards = categories.map((c) => {
       const list = matches.filter((m) => m.target.category === c.key)
@@ -548,13 +550,12 @@
       </section>
 
       ${dueSoon.length ? `<div class="notice danger"><b>有 ${dueSoon.length} 项申请临近截止：</b>${dueSoon.map((a) => `${esc(a.title)}（${esc(a.dueOn)}）`).join(' · ')}。以经办机构实际受理时间为准。</div>` : ''}
-      ${p.facts?.cancerType === '胰腺癌' ? (() => {
-        const community = (S.data.psychSupport || []).find((x) => x.featured)
-        if (!community) return ''
-        return `<section class="card featured-community" style="margin-bottom:16px">
-          <div class="card-top"><span class="pill danger">优先推荐</span><span class="pill soft">胰腺癌专病社区</span></div>
-          <h2 style="margin:6px 0 8px">${esc(community.title)}</h2>
-          <p style="margin:0 0 10px;color:var(--ink-2)">${esc(community.summary)}</p>
+      <div class="section-title"><h2>先办这三件</h2><span>${community ? '第 1 件为病友社区；其余按条件符合度排序，不代表资格认定' : '按条件符合度排序，不代表资格认定'}</span></div>
+      <div class="grid">
+        ${community ? `<article class="card featured-community first-action-community">
+          <div class="card-top"><span class="pill danger">第 1 件 · 优先推荐</span><span class="pill soft">胰腺癌专病社区</span></div>
+          <h3 style="margin:6px 0 8px">加入小胰宝社区 <span class="muted" style="font-size:13px;font-weight:500">· 胰腺癌家属 AI 全程关怀</span></h3>
+          <p style="margin:0 0 10px;color:var(--ink-2)">${esc(community.shortSummary || community.summary)}</p>
           <div class="join-guide">
             <b>加入路径</b>
             <ol>${(community.joinGuide || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ol>
@@ -564,13 +565,8 @@
               <button class="btn small ghost" data-view="psych">心理与安宁</button>
             </div>
           </div>
-          <p class="muted" style="margin-bottom:0">公益、不向病人收费；AI 输出只作信息参考，诊疗以主管医生为准。</p>
-        </section>`
-      })() : ''}
-
-      <div class="section-title"><h2>先办这三件</h2><span>按条件符合度排序，不代表资格认定</span></div>
-      <div class="grid">
-        ${urgent.length ? urgent.map(policyCard).join('') : '<div class="empty"><h3>还没有可申请项</h3><p>先把档案里的癌种、参保地、参保类型补上，再来匹配。</p><button class="btn primary" data-action="edit-profile">补充档案</button></div>'}
+        </article>` : ''}
+        ${urgent.length ? urgent.map(policyCard).join('') : community ? '<div class="empty"><h3>暂时没有可对照的政策</h3><p>先补档案，或去政策检索看看。</p><button class="btn" data-view="search">政策检索</button></div>' : '<div class="empty"><h3>还没有可申请项</h3><p>先把档案里的癌种、参保地、参保类型补上，再来匹配。</p><button class="btn primary" data-action="edit-profile">补充档案</button></div>'}
       </div>
 
       <div class="section-title"><h2>按场景找政策</h2><span>每个场景都标了与你档案对得上的项数</span></div>

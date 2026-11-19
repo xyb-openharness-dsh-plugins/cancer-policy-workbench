@@ -18,7 +18,7 @@
 
 - 交付：`prototypes/v0.2/` 七件；15 路由（含 regions / psych）；双档案 A/B；政策概要四段；整页详情。
 - 验证：
-  - `probe-cancer-policy-m2 --url http://127.0.0.1:8765/index.html` → 38/38（含地区政策入口、心理与安宁）。
+  - `probe-cancer-policy-m2 --url http://127.0.0.1:8765/index.html` → 39/39（含地区政策入口、心理与安宁）。
   - `probe-disease-primer --url ...` → 10/10；`--self-test` → 3 FAIL（P3/P5/P8），闸门会红。
   - 390 宽：`scrollWidth=clientWidth=390`。
 - 未验证：用户逐页确认；品牌名占位。
@@ -50,7 +50,7 @@
 
 ## M6 装机
 
-- 命令：`npm pack`（182.2kB，36 files；sha256 c47e8501…）；`pnpm add -w <tgz>`；profile `dsh.profile.bundles` 追加本包。
+- 命令：`npm pack`（182.2kB，36 files；sha256 f7749cb3…）；`pnpm add -w <tgz>`；profile `dsh.profile.bundles` 追加本包。
 - 验证：
   - `check-install.mjs` 判定目标 `/Users/.../dsh-desktop/harness/profiles/web`。
   - `check-profile.mjs`：`✓ @xyb-community/cancer-policy-workbench 0.2.0 1/3 public/ ✓ ✓`。
