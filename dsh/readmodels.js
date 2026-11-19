@@ -41,6 +41,7 @@ function readPrograms(db) {
       note: p.source_note || '',
     },
     tags: parse(p.tags, []),
+    handling: parse(p.handling_json, null),
   }))
 }
 

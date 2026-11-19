@@ -45,6 +45,7 @@
     dirNote: '',
     query: { kw: '', category: '全部', region: '全部', cancer: '全部' },
     matchFilter: '可申请',
+    matchGroup: 'category',
     clinicalTab: 'match',
     trialKw: '',
     trialType: '全部',
@@ -233,6 +234,61 @@
       ? `<a href="${esc(source.url)}" data-external="${esc(source.url)}" rel="noopener noreferrer">打开官方入口 ↗</a>`
       : ''
     return `<div class="source-line"><b>${esc(source.title || '来源')}</b><span>${esc(source.authority || '')}${source.published ? ' · ' + esc(source.published) : ''}${source.verified ? ' · 核对日期 ' + esc(source.verified) : ''}</span>${link}${source.note ? `<span>${esc(source.note)}</span>` : ''}${opts && opts.extra ? `<span>${esc(opts.extra)}</span>` : ''}</div>`
+  }
+
+  function handlingOf(target) {
+    return target?.handling || {
+      target: '按经办机构/官网指引', mode: '以官方为准', community: false,
+      online: [], offline: [],
+    }
+  }
+
+  function targetBucket(target) {
+    const s = handlingOf(target).target || ''
+    if (s.includes('社区事务') || s.includes('街道')) return '社区事务受理服务中心 / 街道'
+    if (s.includes('医保经办') || s.includes('医保中心')) return '医保经办机构'
+    if (s.includes('定点医院') || s.includes('医院医保办') || s.includes('医院社工') || s.includes('营养科') || s.includes('科室') || s.includes('科室/慈善')) return '定点医院 / 医院窗口'
+    if (s.includes('保险公司') || s.includes('惠民保')) return '保险公司 / 惠民保'
+    if (s.includes('基金会') || s.includes('慈善') || s.includes('红十字会') || s.includes('新阳光') || s.includes('病痛挑战') || s.includes('向日葵') || s.includes('中华慈善')) return '基金会 / 慈善组织'
+    if (s.includes('个人所得税') || s.includes('线上查询') || s.includes('互联网') || s.includes('随申办')) return '线上平台 / APP'
+    if (s.includes('人社') || s.includes('单位') || s.includes('劳动')) return '单位 / 人社部门'
+    if (s.includes('研究中心') || s.includes('主研')) return '研究中心 / 主研医生'
+    if (s.includes('康复会') || s.includes('心理')) return '康复会 / 心理支持'
+    return '其他'
+  }
+
+  function handlingBadges(target) {
+    const h = handlingOf(target)
+    const shanghai = currentProfile()?.facts?.region === '上海' && h.community
+    return `<div class="handling-row">
+      <span class="pill soft">办理：${esc(h.target)}</span>
+      <span class="pill soft">${esc(h.mode)}</span>
+      ${shanghai ? '<span class="pill ok">上海可社区办</span>' : ''}
+    </div>`
+  }
+
+  function onlineEntryUrl(item) {
+    const label = String(item?.label || '')
+    if (label.includes('国家医保服务平台')) return 'https://fuwu.nhsa.gov.cn/'
+    if (label.includes('随申办')) return 'https://zwdt.sh.gov.cn/'
+    if (label.includes('个人所得税')) return 'https://etax.chinatax.gov.cn/'
+    if (label.includes('临床试验')) return 'https://www.chinadrugtrials.org.cn/'
+    return ''
+  }
+
+  function handlingDetail(target) {
+    const h = handlingOf(target)
+    const shanghai = currentProfile()?.facts?.region === '上海' && h.community
+    const online = (h.online || []).map((x) => `<li><b>${esc(x.label)}</b><span>${esc(x.path || '')}</span>${onlineEntryUrl(x) ? `<button class="btn small ghost" data-external="${esc(onlineEntryUrl(x))}">打开入口 ↗</button>` : ''}</li>`).join('')
+    const offline = (h.offline || []).map((x) => `<li><b>${esc(x.label)}</b><span>${esc(x.path || '')}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</li>`).join('')
+    return `<div class="detail-section"><h2>办理对象与入口</h2>
+      <dl class="kv"><dt>办理对象</dt><dd>${esc(h.target)}</dd><dt>办理方式</dt><dd>${esc(h.mode)}</dd></dl>
+      ${shanghai ? `<div class="notice action"><b>上海可社区办：</b>${esc(h.shanghaiNote || '多数医保/救助/补贴事项可在街道社区事务受理服务中心办理；线上走“随申办”或国家医保服务平台。')}</div>` : ''}
+      <div class="grid-2" style="margin-top:10px">
+        <div class="card"><h3>线上入口</h3>${online ? `<ul class="entry-list">${online}</ul>` : '<p class="muted">本项以线下窗口为主，线上仅查询。</p>'}</div>
+        <div class="card"><h3>线下窗口</h3>${offline ? `<ul class="entry-list">${offline}</ul>` : '<p class="muted">本项以线上/电话为主。</p>'}</div>
+      </div>
+    </div>`
   }
 
   function saveLocal() {
@@ -515,6 +571,7 @@
       </div>
       <h3>${esc(t.title)}</h3>
       <p class="summary">${esc(t.summary)}</p>
+      ${handlingBadges(t)}
       <div class="match-row">
         <div class="score need">—<small>待完善档案</small></div>
         <div class="match-copy"><b>先补齐档案，再看条件对照</b>还差 ${missing.length} 项：${esc(missing.map(requiredLabel).join('、'))}<br><span class="tier-note">信息不足时不给分数，避免把“不知道”读成“不符合”。</span></div>
@@ -552,6 +609,7 @@
       </div>
       <h3>${esc(t.title)}</h3>
       <p class="summary">${esc(t.summary)}</p>
+      ${handlingBadges(t)}
       <div class="match-row">
         <div class="score ${scoreClass(m.tier)}">${pctText}<small>登记字段符合度</small></div>
         <div class="match-copy"><b>${esc(tierLabel(m.tier))}</b>${esc(pctNote)}<br><span class="tier-note">符合度只做条件对照，不是入组/资格认定。</span></div>
@@ -567,6 +625,21 @@
 
   /* ---------------- 我的匹配 ---------------- */
 
+  function groupMatches(list) {
+    const map = new Map()
+    for (const m of list) {
+      const key = S.matchGroup === 'target' ? targetBucket(m.target) : m.target.category
+      if (!map.has(key)) map.set(key, [])
+      map.get(key).push(m)
+    }
+    return [...map.entries()].map(([key, items]) => {
+      if (S.matchGroup === 'target') return { key, title: key, desc: `${items.length} 项 · 具体对象见卡片`, items }
+      const c = (S.data.categories || []).find((x) => x.key === key) || { label: key, desc: '' }
+      const ok = items.filter((x) => x.tier === 'all' || x.tier === 'partial').length
+      return { key, title: c.label, desc: `${c.desc || ''}${c.desc ? ' · ' : ''}${items.length} 项 · 可申请 ${ok}`, items }
+    })
+  }
+
   function renderMatch() {
     const p = currentProfile()
     const missing = requiredMissing(p)
@@ -579,6 +652,12 @@
     }
     const all = matchAll(p).sort(matchSort)
     const filters = ['可申请', '待补信息', '全部', '硬性不满足']
+    const filterCounts = {
+      可申请: all.filter((m) => m.tier === 'all' || m.tier === 'partial').length,
+      待补信息: all.filter((m) => m.tier === 'need').length,
+      全部: all.length,
+      硬性不满足: all.filter((m) => m.tier === 'fail').length,
+    }
     const list = all.filter((m) => {
       if (S.matchFilter === '可申请') return m.tier === 'all' || m.tier === 'partial'
       if (S.matchFilter === '待补信息') return m.tier === 'need'
@@ -597,9 +676,12 @@
         <span class="muted">共 ${list.length} 项</span>
       </div>
       <div class="notice action"><b>怎么读这张卡：</b>✓ 是记录里已填且与条件一致；✕ 是记录与条件不一致（硬性条件会单列）；? 是档案里还没填。✕ 和 ? 排在前面，先补信息再判断。</div>
-      <div class="grid" style="margin-top:14px">
-        ${list.length ? list.map(policyCard).join('') : '<div class="empty"><h3>这个筛选下没有条目</h3><p>换一个筛选，或先补充档案里的关键字段。</p><button class="btn" data-match-filter="全部">看全部</button></div>'}
+      <div class="section-title" style="margin-top:16px"><h2>分组方式</h2><span>按场景分类，或按“去哪办”的对象分类</span></div>
+      <div class="seg" role="tablist" aria-label="匹配分组方式">
+        <button role="tab" aria-selected="${S.matchGroup === 'category'}" data-match-group="category">按场景分类</button>
+        <button role="tab" aria-selected="${S.matchGroup === 'target'}" data-match-group="target">按办理对象</button>
       </div>
+      ${list.length ? groupMatches(list).map((g) => `<div class="section-title"><h2>${esc(g.title)}</h2><span>${esc(g.desc)}</span></div><div class="grid">${g.items.map(policyCard).join('')}</div>`).join('') : '<div class="empty" style="margin-top:14px"><h3>这个筛选下没有条目</h3><p>换一个筛选，或先补充档案里的关键字段。</p><button class="btn" data-match-filter="全部">看全部</button></div>'}
     `
   }
 
@@ -808,7 +890,15 @@
       <section class="page-head"><div><h1>基金会与慈善援助</h1><p>赠药、治疗费、儿童专项、罕见病专项、交通营养与心理支持。基金会项目随药品和资金调整，申请前一定看官网当前公告；本页只做入口与材料整理。</p></div></section>
       <div class="notice danger"><b>三条边界：</b>① 正规基金会申请不收费，收费代办一律警惕；② 医保已结算的发票通常不能重复用于赠药；③ 同一项目不能重复申请，不同基金会可分别问。</div>
       <div class="filters">${kinds.map((k) => `<span class="chip">${esc(k)}</span>`).join('')}<span class="muted">共 ${all.length} 个通道</span></div>
-      <div class="grid">${matches.map(policyCard).join('')}</div>
+      ${(() => {
+        const groups = new Map()
+        for (const m of matches) {
+          const key = m.target.kind || '其他'
+          if (!groups.has(key)) groups.set(key, [])
+          groups.get(key).push(m)
+        }
+        return [...groups.entries()].map(([kind, items]) => `<div class="section-title"><h2>${esc(kind)}</h2><span>${items.length} 个通道 · 办理对象见卡片</span></div><div class="grid">${items.map(policyCard).join('')}</div>`).join('')
+      })()}
     `
   }
 
@@ -927,7 +1017,7 @@
     if (!isMatchReady(currentProfile())) {
       const missing = requiredMissing(currentProfile())
       return `<article class="card trial-card" data-browse="1">
-        <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span></div>
+        <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span><span class="pill soft">办理：研究中心/主研医生</span></div>
         <h3 class="title">${esc(t.title)}</h3>
         <p class="meta">${esc(t.sponsor || '申办方未登记')} · ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无登记号')} · 快照 ${esc(t.snapshotDate || '未标注')}</p>
         <div class="match-row"><div class="score need">—<small>待完善档案</small></div><div class="match-copy"><b>先补齐档案，再看条件对照</b>还差 ${missing.length} 项：${esc(missing.map(requiredLabel).join('、'))}<br><span class="tier-note">不是入组资格；信息不足不给分数。</span></div></div>
@@ -941,7 +1031,7 @@
       return `<div class="ev ${cls}"><span class="mark">${mark}</span><span class="detail"><b>${esc(e.label)}</b>：记录里是「${esc(isUnknown(e.actual) ? '未填写/待确认' : factLabel(e.fact, e.actual))}」</span></div>`
     }).join('')
     return `<article class="card trial-card">
-      <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span>${m.hardFail ? '<span class="pill danger">硬性不满足</span>' : ''}</div>
+      <div class="card-top"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '研究类型未登记')}</span><span class="pill soft">办理：研究中心/主研医生</span>${m.hardFail ? '<span class="pill danger">硬性不满足</span>' : ''}</div>
       <h3 class="title">${esc(t.title)}</h3>
       <p class="meta">${esc(t.sponsor || '申办方未登记')} · ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无登记号')} · 年龄要求未登记 · 快照 ${esc(t.snapshotDate || '未标注')}</p>
       <div class="match-row"><div class="score ${scoreClass(m.tier)}">${m.pct === null ? '—' : m.pct + '%'}<small>登记字段符合度</small></div><div class="match-copy"><b>${esc(tierLabel(m.tier))}</b>${m.met} / ${m.compared} 项对得上 · ${m.unknown} 项待确认<br><span class="tier-note">不是入组资格；登记状态未核实，方案原文需核。</span></div></div>
@@ -1195,6 +1285,7 @@
       </div>
       <div class="notice" style="margin-top:14px"><b>这是条件对照，不是资格认定。</b>${esc(m.pct === null ? '可对照项不足 2 项，本次不给百分数。' : `${m.met} / ${m.compared} 项对得上，${m.unknown} 项待确认；待确认按 0 计。`)} 最终以经办机构/基金会审核为准。</div>
       <div class="detail-section"><h2>为什么值得先看</h2><p>${esc(t.why || '')}</p></div>
+      ${handlingDetail(t)}
       <div class="detail-section"><h2>逐条对照你的档案</h2><div class="evidence">${evidence}</div></div>
       <div class="grid-2" style="margin-top:16px">
         <div class="card"><div class="section-title" style="margin-top:0"><h2>材料清单</h2><span>勾选只在本页，不写库</span></div><div class="checklist">${materials || '<p class="muted">本条目未列材料，按经办机构要求准备。</p>'}</div></div>
@@ -1229,7 +1320,7 @@
     return `<div class="detail-hero"><div class="meta"><span class="pill ${t.fictional ? 'warn' : 'action'}">${t.fictional ? '虚构示例' : '登记快照'}</span><span class="pill soft">${esc(t.studyType || '类型未登记')}</span></div><h1>${esc(t.title)}</h1><p>${esc(t.sponsor || '申办方未登记')} · 登记号 ${esc((t.registryNumbers || []).map((r) => r.value).join(' / ') || '无')}</p></div>
       <div class="notice" style="margin-top:14px"><b>不是入组资格。</b>登记信息不等于招募；是否入组由研究中心按方案评估。${t.fictional ? '这条是虚构示例，不可用于报名。' : '登记状态未核实，快照日期 ' + esc(t.snapshotDate || '未标注') + '。'} 本机快照只存登记的结构化字段，年龄与入排标准请到官方登记页核对。</div>
       <div class="detail-section"><h2>逐条对照</h2><div class="evidence">${m.criteria.map((e) => `<div class="ev ${e.state}"><span class="mark">${e.state === 'met' ? '✓' : e.state === 'miss' ? '✕' : '?'}</span><span class="detail"><b>${esc(e.label)}</b>：记录里是「${esc(isUnknown(e.actual) ? '未填写/待确认' : factLabel(e.fact, e.actual))}」</span></div>`).join('')}</div></div>
-      <div class="detail-section"><h2>下一步</h2><p>带病理报告、基因检测（如有）和既往治疗记录，找主研医生或研究护士评估；不要通过非官方渠道报名。费用边界以知情同意书为准。</p></div>
+      <div class="detail-section"><h2>下一步</h2><p><b>办理对象：研究中心 / 主研医生。</b>带病理报告、基因检测（如有）和既往治疗记录，找主研医生或研究护士评估；不要通过非官方渠道报名。费用边界以知情同意书为准。</p></div>
       ${t.sourceUrl ? sourceLine({ title: '官方登记页', url: t.sourceUrl, kind: 'registry', verified: t.snapshotDate, note: '登记状态未核实。' }) : ''}`
   }
 
@@ -1659,7 +1750,7 @@
   }
 
   function onDocumentClick(e) {
-    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-open-trial], [data-save-policy], [data-save-trial], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-app-filter], [data-clinical-tab], [data-settings-tab], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
+    const t = e.target.closest('[data-action], [data-view], [data-open-policy], [data-open-drug], [data-open-trial], [data-save-policy], [data-save-trial], [data-ai-draft], [data-switch-profile], [data-match-filter], [data-match-group], [data-app-filter], [data-clinical-tab], [data-settings-tab], [data-region], [data-set-region], [data-copy-text], [data-region-search], [data-add-application], [data-edit-application], [data-toggle-privacy], [data-toggle-app-private], [data-external], [data-page-back], [data-page-close], [data-close-modal], [data-modal-scrim], [data-close-agent], [data-submit-profile], [data-submit-entry], [data-submit-application], [data-submit-dir]')
     if (!t) return
 
     if (t.hasAttribute('data-external')) { e.preventDefault(); openExternal(t.getAttribute('data-external')); return }
@@ -1682,6 +1773,7 @@
     if (t.hasAttribute('data-ai-draft')) { sendAgentDraft(t.getAttribute('data-ai-draft')); return }
     if (t.hasAttribute('data-switch-profile')) { switchProfile(t.getAttribute('data-switch-profile')); return }
     if (t.hasAttribute('data-match-filter')) { S.matchFilter = t.getAttribute('data-match-filter'); render(); return }
+    if (t.hasAttribute('data-match-group')) { S.matchGroup = t.getAttribute('data-match-group'); render(); return }
     if (t.hasAttribute('data-app-filter')) { S.appFilter = t.getAttribute('data-app-filter'); render(); return }
     if (t.hasAttribute('data-clinical-tab')) { S.clinicalTab = t.getAttribute('data-clinical-tab'); render(); return }
     if (t.hasAttribute('data-settings-tab')) { S.settingsTab = t.getAttribute('data-settings-tab'); render(); return }

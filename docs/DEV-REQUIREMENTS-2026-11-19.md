@@ -13,6 +13,8 @@
 
 ## 二、默认值与回退
 
+> 2026-11-19 用户补充：匹配结果必须分组并标办理对象；`program.handling_json` 存 target/mode/community/online/offline；上海可社区办条目单独标记。
+
 > 2026-11-19 用户补充：匹配必须晚于档案维护。`REQUIRED_FACTS = cancerType/age/insurance/region/residence/treatment/hospital`；未齐时 `policyCard`/`trialCard` 走 browse 模式，`renderMatch`/`renderHome` 直接显示门槛，不给分数。验证：`node scripts/probe-profile-gate.mjs <url>`（不齐=锁、补齐=开放）。
 
 | 项 | 采用默认 | 依据 | 回退方式 |

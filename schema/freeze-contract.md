@@ -17,3 +17,9 @@
 2. 更新本文件的哈希表与 `docs/SCHEMA.md`；
 3. 跑 `npm run check`（含 `check-schema-words`）与 `npm test`；
 4. 装机前跑 `node scripts/check-trial-snapshot.mjs .`（有快照时必须对账）。
+
+## 0002_program_handling.sql
+
+- sha256：`efbc8e068b6a2d3324a64d8bcd00b51546a5c4ad29b8e93e6f5348172fb2c4b9`
+- 冻结日期：2026-11-19
+- 变更：`program` 新增 `handling_json TEXT`（办理对象/线上线下入口的 UI 元数据，不参与匹配判定）。

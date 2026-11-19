@@ -41,8 +41,8 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
     program_key, target_type, title, category, level, authority, funder, aid_kind,
     region_scope, cancer_scope, summary, why, eligibility_json, materials_json, steps_json,
     amount_text, deadline_text, source_title, source_url, source_kind, source_verified, source_note,
-    tags, sort_order
-  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    tags, sort_order, handling_json
+  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
 
   const addProgram = (p, type, order) => insertProgram.run(
     p.key, type, p.title, p.category || 'fund', p.level || '全国', p.authority || p.funder || null,
@@ -52,7 +52,7 @@ export function seedDemoData(db, { force = false, data = null } = {}) {
     JSON.stringify(p.eligibility || []), JSON.stringify(p.materials || []), JSON.stringify(p.steps || []),
     p.amount || null, p.deadline || null,
     p.source?.title || null, p.source?.url || null, p.source?.kind || null, p.source?.verified || null, p.source?.note || null,
-    JSON.stringify(p.tags || []), order,
+    JSON.stringify(p.tags || []), order, JSON.stringify(p.handling || null),
   )
 
   let order = 0

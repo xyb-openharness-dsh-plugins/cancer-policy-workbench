@@ -1256,6 +1256,160 @@
     '成都': '四川', '武汉': '湖北', '太原': '山西', '西安': '陕西',
   }
 
+
+  /* ---------------- 办理对象与线上线下入口 ----------------
+   * 患者最关心的不是“政策名”，而是“去哪个窗口/点哪个入口”。
+   * target = 主要办理对象；community = 是否可在上海街道社区事务受理服务中心办理；
+   * online/offline = 明确路径；具体材料以窗口/官网最新清单为准。
+   */
+  const CATEGORY_HANDLING = {
+    insurance: {
+      target: '社区事务受理服务中心 / 医保经办机构',
+      mode: '线上+线下',
+      community: true,
+      shanghaiNote: '上海：多数医保备案、门慢特登记可在街道社区事务受理服务中心办理；线上走“随申办”或国家医保服务平台。',
+      online: [
+        { label: '国家医保服务平台 APP', path: '异地备案 / 门慢特资格 / 年度费用汇总' },
+        { label: '随申办（上海）', path: '搜索“医保服务”或具体事项' },
+      ],
+      offline: [
+        { label: '街道社区事务受理服务中心', path: '户籍地/居住地街道', note: '身份证、社保卡、诊断/备案材料；以窗口清单为准' },
+      ],
+    },
+    critical: {
+      target: '街道社区事务受理服务中心 / 民政、医保经办',
+      mode: '线上+线下',
+      community: true,
+      shanghaiNote: '上海：医疗救助、因病致贫认定通常在街道社区事务受理服务中心受理，民政/医保按职责审核。',
+      online: [
+        { label: '随申办（上海）', path: '搜索“医疗救助”或“社会救助”' },
+        { label: '国家医保服务平台 APP', path: '年度费用汇总 / 结算单查询' },
+      ],
+      offline: [
+        { label: '街道社区事务受理服务中心', path: '户籍地/居住地街道', note: '身份证、医保结算单、发票、费用清单、经济状况证明' },
+      ],
+    },
+    disability: {
+      target: '街道社区事务受理服务中心 / 残联',
+      mode: '线上+线下',
+      community: true,
+      shanghaiNote: '上海：残疾人证申请、两项补贴、辅具申请通常在街道社区事务受理服务中心受理，残联审核。',
+      online: [
+        { label: '随申办（上海）', path: '搜索“残疾人证”“两项补贴”' },
+        { label: '国家政务服务平台', path: '跨省通办 → 残疾人两项补贴' },
+      ],
+      offline: [
+        { label: '街道社区事务受理服务中心 / 街道残联', path: '户籍地街道', note: '身份证、户口簿、残疾人证、低保证明/经济状况证明' },
+      ],
+    },
+    fund: {
+      target: '基金会项目办 / 医院医务社工',
+      mode: '线上（部分需医院社工转介）',
+      community: false,
+      online: [
+        { label: '基金会官网/公众号', path: '项目公告 → 患者申请通道' },
+      ],
+      offline: [
+        { label: '医院医务社工 / 慈善窗口', path: '就诊医院', note: '诊断证明、治疗记录、经济证明、自费发票' },
+      ],
+    },
+    drug: {
+      target: '定点医院医保办 / 双通道药店',
+      mode: '线上查询 + 线下购药',
+      community: false,
+      online: [
+        { label: '国家医保服务平台 APP', path: '药品目录查询 / 国谈药配备机构查询' },
+      ],
+      offline: [
+        { label: '定点医院药房 / 双通道药店', path: '就诊医院或医保定点药店', note: '外配处方、医保凭证；以医院/药店要求为准' },
+      ],
+    },
+    commercial: {
+      target: '保险公司 / 惠民保公众号',
+      mode: '线上+线下',
+      community: false,
+      online: [
+        { label: '保险公司公众号/APP', path: '理赔报案 → 上传材料' },
+      ],
+      offline: [
+        { label: '保险公司柜面', path: '保单服务网点', note: '保单、医保结算单、发票、费用清单、病历' },
+      ],
+    },
+    tax: {
+      target: '个人所得税 APP / 单位人事',
+      mode: '线上',
+      community: false,
+      online: [
+        { label: '个人所得税 APP', path: '专项附加扣除 → 大病医疗' },
+        { label: '国家医保服务平台 APP', path: '年度费用汇总查询' },
+      ],
+      offline: [
+        { label: '办税服务厅', path: '主管税务机关', note: '如需更正申报或人工咨询' },
+      ],
+    },
+    trial: {
+      target: '研究中心 / 主研医生',
+      mode: '线下（登记平台仅查询）',
+      community: false,
+      online: [
+        { label: '药物临床试验登记与信息公示平台', path: '按癌种/药物/登记号查询' },
+      ],
+      offline: [
+        { label: '参研医院科室', path: '主研医生/研究护士', note: '病理报告、既往治疗记录、基因检测（如有）' },
+      ],
+    },
+  }
+
+  const HANDLING_OVERRIDES = {
+    'yidi-longterm': { target: '社区事务受理服务中心 / 医保经办机构', online: [{ label: '国家医保服务平台 APP', path: '异地备案 → 跨省异地就医备案 → 异地长期居住人员' }, { label: '随申办（上海）', path: '搜索“异地就医备案”' }] },
+    'yidi-temporary': { target: '社区事务受理服务中心 / 医保经办机构', online: [{ label: '国家医保服务平台 APP', path: '异地备案 → 跨省临时外出就医人员' }, { label: '随申办（上海）', path: '搜索“异地就医备案”' }] },
+    'yidi-referral': { target: '参保地医院转诊窗口 / 医保经办', online: [{ label: '国家医保服务平台 APP', path: '异地备案 → 异地转诊人员' }], offline: [{ label: '参保地具备转诊资格的医院', path: '医院医保办/转诊窗口', note: '转诊转院证明' }] },
+    'settlement-inpatient': { target: '定点医院医保办 / 社区中心（咨询）', mode: '线上+线下（出院结算）', online: [{ label: '国家医保服务平台 APP', path: '异地联网定点医药机构查询' }], offline: [{ label: '住院医院出院结算窗口', path: '就诊医院', note: '医保凭证、住院登记；出院拿结算单/发票/费用清单/出院小结' }] },
+    'slow-malignant': { target: '社区事务受理服务中心 / 医院医保办', online: [{ label: '国家医保服务平台 APP', path: '门慢特资格查询/申请（按参保地）' }, { label: '随申办（上海）', path: '搜索“门诊慢特病登记”' }] },
+    'insurance-family': { target: '随申办 / 医保经办', mode: '线上', community: false, online: [{ label: '国家医保服务平台 APP', path: '亲情账户 / 家庭共济' }, { label: '随申办（上海）', path: '搜索“医保家庭共济”' }] },
+    'insurance-transfer': { target: '医保经办机构', mode: '线上+线下', community: false, online: [{ label: '国家医保服务平台 APP', path: '医保关系转移接续' }] },
+    'critical-illness-insurance': { target: '医保经办 / 社区中心（咨询）', mode: '自动结算 + 线上查询', community: true, online: [{ label: '国家医保服务平台 APP', path: '年度费用汇总 / 结算单查询' }] },
+    'medical-assistance-illness': { target: '街道社区事务受理服务中心 / 民政', mode: '线下申请 + 线上查询', community: true },
+    'medical-assistance-lowincome': { target: '街道社区事务受理服务中心 / 民政', mode: '一站式或线下申请', community: true },
+    'disability-cert': { target: '街道社区事务受理服务中心 / 街道残联', offline: [{ label: '街道社区事务受理服务中心 / 残联窗口', path: '户籍地街道', note: '身份证、户口簿、照片、病历/诊断证明、评定表' }] },
+    'disability-living': { target: '街道社区事务受理服务中心 / 残联', community: true },
+    'disability-nursing': { target: '街道社区事务受理服务中心 / 残联', community: true },
+    'assistive-device': { target: '街道残联 / 社区事务受理服务中心', community: true },
+    'longterm-care': { target: '社区事务受理服务中心 / 医保经办', community: true },
+    'disability-child-rehab': { target: '街道残联 / 社区事务受理服务中心', community: true },
+    'drug-catalog': { target: '线上查询（无需窗口）', mode: '线上', community: false, offline: [] },
+    'drug-dual-channel': { target: '定点医院 / 双通道药店', mode: '线下（凭外配处方）', community: false, online: [{ label: '国家医保服务平台 APP', path: '国谈药配备机构查询（医院/药店）' }] },
+    'drug-separate-payment': { target: '定点医院医保办 / 医保经办', mode: '线下申请 + 定点购药', community: false },
+    'commercial-huiminbao': { target: '保险公司 / 惠民保公众号', mode: '线上', community: false },
+    'commercial-medical-claim': { target: '保险公司', mode: '线上+线下', community: false },
+    'commercial-critical-illness': { target: '保险公司', mode: '线上+线下', community: false },
+    'tax-medical-deduction': { target: '个人所得税 APP', mode: '线上', community: false, offline: [] },
+    'employment-sick-leave': { target: '单位人事 / 劳动监察', mode: '线下', community: false, online: [] },
+    'employment-labor-capacity': { target: '人社劳动能力鉴定委员会', mode: '线下', community: false, online: [] },
+    'trial-rights': { target: '研究中心 / 主研医生', mode: '线下', community: false, online: [] },
+    'trial-registry': { target: '线上查询 / 研究中心', mode: '线上查询 + 线下评估', community: false, online: [{ label: '药物临床试验登记与信息公示平台', path: '按癌种/药物/登记号检索' }] },
+    'aid-cfchina-pap': { target: '中国癌症基金会项目办 / 医院医务社工', mode: '线上申请 + 医院材料', online: [{ label: '中国癌症基金会官网/公众号', path: '慈善援助 → 对应项目 → 患者申请' }], offline: [{ label: '医院医务社工/慈善窗口', path: '就诊医院', note: '病理、治疗记录、经济证明、自费发票、医生评估表' }] },
+    'aid-ccf-drug': { target: '中华慈善总会项目办 / 医院医务社工', mode: '线上+医院', online: [{ label: '中华慈善总会官网', path: '药品援助项目 → 项目公告' }] },
+    'aid-crcf-leukemia': { target: '户籍地县级红十字会 / “红救助”小程序', mode: '线上+线下', community: false, online: [{ label: '“红救助”小程序', path: '患儿信息 → 白血病资助申请' }], offline: [{ label: '户籍地县级及以上红十字会', path: '户籍地红会', note: '申请表、户口簿、诊断证明、病案首页、骨髓报告、发票' }] },
+    'aid-ay-child': { target: '定点医院科室 / 慈善窗口', mode: '医院申请 + 线上上传', community: false, offline: [{ label: '定点医院科室/慈善救助窗口', path: '就诊医院', note: '申请书、诊断证明、家庭情况证明、户口簿' }] },
+    'aid-isun': { target: '新阳光热线/公众号 / 医院社工', mode: '线上登记 + 社工评估', community: false },
+    'aid-sunflower': { target: '向日葵儿童公众号', mode: '线上咨询/转介', community: false, online: [{ label: '向日葵儿童公众号', path: '就诊导航/求助登记' }], offline: [] },
+    'aid-ppc-rare': { target: '病痛挑战基金会', mode: '线上登记', community: false, online: [{ label: '病痛挑战基金会官网/公众号', path: '患者登记 → 个案评估' }] },
+    'aid-public-fundraising': { target: '互联网公开募捐平台', mode: '线上', community: false, online: [{ label: '水滴公益/轻松公益/腾讯公益', path: '个人求助 → 提交材料' }], offline: [] },
+    'aid-hospital-socialwork': { target: '医院医务社工/慈善窗口', mode: '线下', community: false, online: [], offline: [{ label: '就诊医院医务社工部/慈善窗口', path: '护士站/医务科咨询', note: '诊断证明、住院信息、经济情况说明' }] },
+    'aid-travel': { target: '基金会/医院社工', mode: '线上+线下', community: false },
+    'aid-nutrition': { target: '医院营养科/基金会', mode: '线下评估 + 项目申请', community: false, offline: [{ label: '医院营养科/社工', path: '就诊医院', note: '诊断、治疗方案、营养评估' }] },
+    'aid-mental': { target: '康复会/心理热线', mode: '线下活动 + 线上热线', community: false, online: [{ label: '心理援助热线/康复会公众号', path: '按当地公布热线' }], offline: [{ label: '当地癌症康复会/医院心理科', path: '问医院社工/护士站', note: '无需材料' }] },
+  }
+
+  for (const p of POLICIES) {
+    const base = CATEGORY_HANDLING[p.category] || CATEGORY_HANDLING.insurance
+    p.handling = { ...base, ...(HANDLING_OVERRIDES[p.key] || {}) }
+  }
+  for (const p of AID_PROGRAMS) {
+    p.handling = { ...CATEGORY_HANDLING.fund, ...(HANDLING_OVERRIDES[p.key] || {}) }
+  }
+
   const DEMO_DATA = {
     meta: {
       title: '小保宝 · 肿瘤患者政策工作台',
